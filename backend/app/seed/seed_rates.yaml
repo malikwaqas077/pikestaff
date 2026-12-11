@@ -1,0 +1,94 @@
+# Pike Textiles quote builder: seed rate set (v1)
+#
+# Costing data lives here, not in code. ALL VALUES ARE ESTIMATES for the
+# prototype (the brief allows estimates); every one is editable on the admin
+# screens and changes go through approval.
+version: 1
+
+rates:
+  # labour and machines
+  - {key: worker_rate, label: "Worker rate (incl. on-costs)", value: "18.50", unit: "GBP per hour", category: labour, min: "5", max: "100"}
+  - {key: machine_rate_cutting_press, label: "Cutting press", value: "22.00", unit: "GBP per hour", category: machine, min: "0", max: "500"}
+  - {key: machine_rate_pinking, label: "Pinking machine", value: "15.00", unit: "GBP per hour", category: machine, min: "0", max: "500"}
+  - {key: machine_rate_overlocker, label: "Overlocker", value: "14.00", unit: "GBP per hour", category: machine, min: "0", max: "500"}
+  - {key: machine_rate_foil_print_press, label: "Foil and print press", value: "30.00", unit: "GBP per hour", category: machine, min: "0", max: "500"}
+  # materials
+  - {key: page_card_a5, label: "Page card, A5", value: "0.18", unit: "GBP per page", category: material, min: "0", max: "20"}
+  - {key: page_card_a4, label: "Page card, A4", value: "0.30", unit: "GBP per page", category: material, min: "0", max: "20"}
+  - {key: page_card_a3, label: "Page card, A3", value: "0.55", unit: "GBP per page", category: material, min: "0", max: "20"}
+  - {key: board_upgrade_heavy_fabric, label: "Board upgrade for heavy fabric", value: "0.15", unit: "GBP per page", category: material, min: "0", max: "20"}
+  - {key: cover_printed_board, label: "Cover, printed board (A4)", value: "1.90", unit: "GBP per cover", category: material, min: "0", max: "100"}
+  - {key: cover_bookcloth_wrapped, label: "Cover, bookcloth wrapped (A4)", value: "2.80", unit: "GBP per cover", category: material, min: "0", max: "100"}
+  - {key: cover_sustainable_bookcloth, label: "Cover, sustainable bookcloth (A4)", value: "3.40", unit: "GBP per cover", category: material, min: "0", max: "100"}
+  - {key: cover_pvc_coated, label: "Cover, PVC-coated (A4)", value: "2.20", unit: "GBP per cover", category: material, min: "0", max: "100"}
+  - {key: binding_screw_post, label: "Binding, screw post", value: "0.60", unit: "GBP per set", category: material, min: "0", max: "50"}
+  - {key: binding_ring, label: "Binding, ring", value: "1.10", unit: "GBP per set", category: material, min: "0", max: "50"}
+  - {key: binding_wire_o, label: "Binding, Wire-O", value: "0.70", unit: "GBP per set", category: material, min: "0", max: "50"}
+  - {key: binding_stitched, label: "Binding, stitched thread", value: "0.40", unit: "GBP per set", category: material, min: "0", max: "50"}
+  - {key: label_per_swatch, label: "Swatch label", value: "0.03", unit: "GBP per label", category: material, min: "0", max: "5"}
+  - {key: adhesive_per_swatch, label: "Mounting adhesive", value: "0.01", unit: "GBP per swatch", category: material, min: "0", max: "5"}
+  - {key: fabric_wastage, label: "Fabric wastage", value: "12", unit: "%", category: material, min: "0", max: "100"}
+  - {key: selvedge_cm, label: "Selvedge lost each side of a roll", value: "2", unit: "cm", category: material, min: "0", max: "20"}
+  - {key: customer_fabric_handling, label: "Customer-supplied fabric handling", value: "0.04", unit: "GBP per swatch", category: material, min: "0", max: "5"}
+  - {key: foil_block_per_book, label: "Foil block, per cover", value: "0.35", unit: "GBP per cover", category: material, min: "0", max: "50"}
+  - {key: full_colour_print_per_book, label: "Full-colour print, per cover", value: "0.90", unit: "GBP per cover", category: material, min: "0", max: "50"}
+  # setup
+  - {key: foil_block_setup, label: "Foil block die and setup", value: "85.00", unit: "GBP per job", category: setup, min: "0", max: "5000"}
+  - {key: full_colour_print_setup, label: "Full-colour print setup", value: "40.00", unit: "GBP per job", category: setup, min: "0", max: "5000"}
+  - {key: mock_up_charge, label: "Mock-up", value: "120.00", unit: "GBP per job", category: setup, min: "0", max: "5000"}
+  - {key: job_setup_admin, label: "Job setup and admin", value: "30", unit: "worker minutes per job", category: setup, min: "0", max: "600"}
+  - {key: machine_setup, label: "Machine setup", value: "20", unit: "minutes per machine used", category: setup, min: "0", max: "600"}
+  # adjustments
+  - {key: small_run_charge, label: "Small-run charge", value: "75.00", unit: "GBP per job below MOQ", category: adjustment, min: "0", max: "5000"}
+  - {key: rush_surcharge_low, label: "Rush surcharge, short by up to 3 days", value: "15", unit: "% of labour", category: adjustment, min: "0", max: "200"}
+  - {key: rush_surcharge_high, label: "Rush surcharge, short by more than 3 days", value: "30", unit: "% of labour", category: adjustment, min: "0", max: "200"}
+  - {key: complexity_cap, label: "Complexity factor cap", value: "1.50", unit: "factor", category: adjustment, min: "1", max: "5"}
+  # constraints
+  - {key: max_swatches_per_book, label: "Max distinct swatches per book", value: "40", unit: "count", category: constraint, min: "1", max: "500"}
+  - {key: page_margin_mm, label: "Page margin", value: "20", unit: "mm", category: constraint, min: "0", max: "100"}
+  - {key: swatch_gap_mm, label: "Gap between swatches", value: "10", unit: "mm", category: constraint, min: "0", max: "100"}
+  - {key: heavy_fabric_gsm, label: "Heavy fabric threshold", value: "600", unit: "gsm", category: constraint, min: "50", max: "3000"}
+  - {key: min_working_days, label: "Minimum working days for any job", value: "3", unit: "working days", category: constraint, min: "0", max: "60"}
+  # margin, tax, quote
+  - {key: margin_default, label: "Default margin", value: "35", unit: "% markup on base cost", category: margin, min: "0", max: "300"}
+  - {key: margin_floor, label: "Margin floor", value: "20", unit: "% markup on base cost", category: margin, min: "0", max: "300"}
+  - {key: vat_uk, label: "UK VAT", value: "20", unit: "%", category: tax, min: "0", max: "50"}
+  - {key: quote_validity, label: "Quote validity", value: "30", unit: "days", category: quote, min: "1", max: "365"}
+  # scheduling
+  - {key: lead_time_base, label: "Queue allowance", value: "10", unit: "working days", category: scheduling, min: "0", max: "120"}
+  - {key: production_hours_per_day, label: "Production hours per day", value: "22.5", unit: "hours (3 staff x 7.5 h)", category: scheduling, min: "1", max: "500"}
+  - {key: dispatch_days, label: "Dispatch", value: "2", unit: "working days", category: scheduling, min: "0", max: "30"}
+  - {key: mock_up_days, label: "Mock-up approval", value: "5", unit: "working days", category: scheduling, min: "0", max: "60"}
+  # shipping weights
+  - {key: book_weight_base_kg, label: "Book weight per volume (A4)", value: "0.35", unit: "kg", category: shipping, min: "0", max: "20"}
+  - {key: book_weight_per_swatch_kg, label: "Weight per swatch (A4)", value: "0.012", unit: "kg", category: shipping, min: "0", max: "5"}
+
+stages:
+  - {key: cutting, label: "Cutting", worker_min: "0.08", machine_min: "0.08", machine: machine_rate_cutting_press, driver: per_swatch}
+  - {key: edging_pinked, label: "Edging: pinked", worker_min: "0.05", machine_min: "0.05", machine: machine_rate_pinking, driver: per_swatch,
+     condition: {"==": [{"var": "spec.edge_finish"}, "pinked"]}}
+  - {key: edging_overlocked, label: "Edging: overlocked", worker_min: "0.25", machine_min: "0.25", machine: machine_rate_overlocker, driver: per_swatch,
+     condition: {"==": [{"var": "spec.edge_finish"}, "overlocked"]}}
+  - {key: edging_bound, label: "Edging: bound edge", worker_min: "0.60", machine_min: "0.30", machine: machine_rate_overlocker, driver: per_swatch,
+     condition: {"==": [{"var": "spec.edge_finish"}, "bound_edge"]}}
+  - {key: mounting, label: "Mounting", worker_min: "0.20", machine_min: "0", driver: per_swatch,
+     condition: {"!": {"var": "flags.eco_mounting"}}}
+  - {key: mounting_eco, label: "Mounting (eco, glue-free)", worker_min: "0.30", machine_min: "0", driver: per_swatch,
+     condition: {"var": "flags.eco_mounting"}}
+  - {key: labelling, label: "Labelling", worker_min: "0.05", machine_min: "0", driver: per_swatch,
+     condition: {"var": "spec.swatch_labels"}}
+  - {key: assembly, label: "Assembly and binding", worker_min: "3.0", machine_min: "0", driver: per_book, extra_worker_min_per_volume: "1.5",
+     condition: {"!=": [{"var": "spec.binding"}, "stitched"]}}
+  - {key: assembly_stitched, label: "Assembly and binding (stitched)", worker_min: "6.0", machine_min: "0", driver: per_book, extra_worker_min_per_volume: "1.5",
+     condition: {"==": [{"var": "spec.binding"}, "stitched"]}}
+  - {key: cover_graphics, label: "Cover graphics", worker_min: "0.5", machine_min: "0.5", machine: machine_rate_foil_print_press, driver: per_book,
+     condition: {"!=": [{"var": "spec.cover_graphics"}, "none"]}}
+  - {key: quality_check, label: "Quality check", worker_min: "1.0", machine_min: "0", driver: per_book}
+  - {key: packing, label: "Packing", worker_min: "0.8", machine_min: "0", driver: per_book}
+
+shipping:
+  - {key: collection, label: "Collection from Wisbech", unit_label: collection, cost_per_unit: "0", capacity_kg: "100000", vat_applies: true}
+  - {key: uk_courier, label: "UK courier", unit_label: parcel, cost_per_unit: "8.50", capacity_kg: "15", vat_applies: true}
+  - {key: uk_pallet, label: "UK mainland pallet", unit_label: pallet, cost_per_unit: "65.00", capacity_kg: "600", vat_applies: true}
+  - {key: eu_courier, label: "EU courier", unit_label: parcel, cost_per_unit: "22.00", capacity_kg: "15", vat_applies: false}
+  - {key: rest_of_world, label: "Rest of world courier", unit_label: parcel, cost_per_unit: "45.00", capacity_kg: "15", vat_applies: false}

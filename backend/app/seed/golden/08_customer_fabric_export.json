@@ -1,0 +1,65 @@
+{
+  "key": "08_customer_fabric_export",
+  "description": "Customer-supplied fabric shipped to the EU: handling charge, no VAT",
+  "as_of": "2026-12-01",
+  "rules_version": 1,
+  "rates_version": 1,
+  "spec": {
+    "customer_name": "Maison Arden (synthetic)",
+    "customer_reference": "HH-3PS-AW27",
+    "delivery_postcode": "NR1 3QB",
+    "date_required": "2026-12-22",
+    "books": 50,
+    "book_type": "swatch_book",
+    "book_size": "a4",
+    "custom_width_mm": null,
+    "custom_height_mm": null,
+    "swatch_size": "100x100",
+    "swatches_per_page": null,
+    "edge_finish": "pinked",
+    "cover": "bookcloth_wrapped",
+    "binding": "screw_post",
+    "eco_build": false,
+    "cover_graphics": "foil_block",
+    "swatch_labels": true,
+    "mock_up": false,
+    "fabrics": [
+      {
+        "name": "Linden Chenille",
+        "usage": "main",
+        "composition": "",
+        "weight_gsm": 520,
+        "roll_width_cm": 140,
+        "supply": "customer",
+        "price_per_metre": null,
+        "colourways": [
+          "Linden Chenille 1",
+          "Linden Chenille 2",
+          "Linden Chenille 3",
+          "Linden Chenille 4",
+          "Linden Chenille 5",
+          "Linden Chenille 6",
+          "Linden Chenille 7",
+          "Linden Chenille 8",
+          "Linden Chenille 9",
+          "Linden Chenille 10",
+          "Linden Chenille 11",
+          "Linden Chenille 12"
+        ]
+      }
+    ],
+    "shipping": "eu_courier",
+    "notes": "Upholstery range for a sofa and two armchairs. Main, contrast and cushion fabrics."
+  },
+  "expected": {
+    "subtotal_ex_vat": "905.35",
+    "total_inc_vat": "905.35",
+    "price_per_book": "18.11",
+    "base_cost": "638.04",
+    "volumes": 1,
+    "lead_time_days": 13,
+    "rules_fired": [
+      "R-010a"
+    ]
+  }
+}

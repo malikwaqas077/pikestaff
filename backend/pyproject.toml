@@ -1,0 +1,55 @@
+[project]
+name = "pike-quote"
+version = "0.1.0"
+description = "Configure-price-quote prototype for Pike Textiles sample books (University of Suffolk KTP technical task)"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.32",
+  "pydantic>=2.9",
+  "sqlalchemy>=2.0",
+  "alembic>=1.14",
+  "pyyaml>=6.0",
+  "reportlab>=4.2",
+  "anthropic>=0.40",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3",
+  "pytest-cov>=6.0",
+  "hypothesis>=6.120",
+  "httpx>=0.28",
+  "ruff>=0.8",
+  "mypy>=1.13",
+  "types-PyYAML",
+  "pyinstaller>=6.11",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 140
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+ignore = ["S101", "B008", "S311"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S", "E501"]
+
+[tool.mypy]
+python_version = "3.12"
+plugins = ["pydantic.mypy"]
+ignore_missing_imports = true
+warn_unused_ignores = false
+files = ["app"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.coverage.run]
+source = ["app"]

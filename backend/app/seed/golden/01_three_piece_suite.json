@@ -1,0 +1,100 @@
+{
+  "key": "01_three_piece_suite",
+  "description": "The brief's scenario: 50 A4 books, 24 colourways over main, contrast and cushion fabrics",
+  "as_of": "2026-12-01",
+  "rules_version": 1,
+  "rates_version": 1,
+  "spec": {
+    "customer_name": "Harbour & Hale Furniture (synthetic)",
+    "customer_reference": "HH-3PS-AW27",
+    "delivery_postcode": "NR1 3QB",
+    "date_required": "2026-12-22",
+    "books": 50,
+    "book_type": "swatch_book",
+    "book_size": "a4",
+    "custom_width_mm": null,
+    "custom_height_mm": null,
+    "swatch_size": "100x100",
+    "swatches_per_page": null,
+    "edge_finish": "pinked",
+    "cover": "bookcloth_wrapped",
+    "binding": "screw_post",
+    "eco_build": false,
+    "cover_graphics": "foil_block",
+    "swatch_labels": true,
+    "mock_up": false,
+    "fabrics": [
+      {
+        "name": "Alder Velvet",
+        "usage": "main",
+        "composition": "88% polyester, 12% linen",
+        "weight_gsm": 420,
+        "roll_width_cm": 140,
+        "supply": "pike",
+        "price_per_metre": "14.20",
+        "colourways": [
+          "Ink",
+          "Moss",
+          "Rust",
+          "Oat",
+          "Slate",
+          "Clay",
+          "Fern",
+          "Dove"
+        ]
+      },
+      {
+        "name": "Wren Boucle",
+        "usage": "contrast",
+        "composition": "70% wool, 30% polyamide",
+        "weight_gsm": 540,
+        "roll_width_cm": 137,
+        "supply": "pike",
+        "price_per_metre": "21.50",
+        "colourways": [
+          "Chalk",
+          "Pebble",
+          "Charcoal",
+          "Sand",
+          "Ochre",
+          "Sage"
+        ]
+      },
+      {
+        "name": "Marsh Weave",
+        "usage": "cushion",
+        "composition": "100% cotton",
+        "weight_gsm": 260,
+        "roll_width_cm": 150,
+        "supply": "pike",
+        "price_per_metre": "9.80",
+        "colourways": [
+          "Natural",
+          "Indigo",
+          "Terracotta",
+          "Olive",
+          "Blush",
+          "Mustard",
+          "Teal",
+          "Stone",
+          "Plum",
+          "Mist"
+        ]
+      }
+    ],
+    "shipping": "uk_courier",
+    "notes": "Upholstery range for a sofa and two armchairs. Main, contrast and cushion fabrics."
+  },
+  "expected": {
+    "subtotal_ex_vat": "1330.55",
+    "total_inc_vat": "1596.66",
+    "price_per_book": "26.61",
+    "base_cost": "966.70",
+    "volumes": 1,
+    "lead_time_days": 13,
+    "rules_fired": [
+      "R-009c",
+      "R-010a"
+    ]
+  }
+}

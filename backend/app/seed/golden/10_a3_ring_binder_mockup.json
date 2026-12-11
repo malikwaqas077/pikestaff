@@ -1,0 +1,65 @@
+{
+  "key": "10_a3_ring_binder_mockup",
+  "description": "A3 ring binder, full-colour cover, mock-up first",
+  "as_of": "2026-12-01",
+  "rules_version": 1,
+  "rates_version": 1,
+  "spec": {
+    "customer_name": "Greyfriars Design (synthetic)",
+    "customer_reference": "HH-3PS-AW27",
+    "delivery_postcode": "NR1 3QB",
+    "date_required": "2027-01-29",
+    "books": 40,
+    "book_type": "ring_binder",
+    "book_size": "a3",
+    "custom_width_mm": null,
+    "custom_height_mm": null,
+    "swatch_size": "150x150",
+    "swatches_per_page": null,
+    "edge_finish": "pinked",
+    "cover": "printed_board",
+    "binding": "ring",
+    "eco_build": false,
+    "cover_graphics": "full_colour",
+    "swatch_labels": true,
+    "mock_up": true,
+    "fabrics": [
+      {
+        "name": "Wren Herringbone",
+        "usage": "main",
+        "composition": "",
+        "weight_gsm": 360,
+        "roll_width_cm": 140,
+        "supply": "pike",
+        "price_per_metre": "15.60",
+        "colourways": [
+          "Wren Herringbone 1",
+          "Wren Herringbone 2",
+          "Wren Herringbone 3",
+          "Wren Herringbone 4",
+          "Wren Herringbone 5",
+          "Wren Herringbone 6",
+          "Wren Herringbone 7",
+          "Wren Herringbone 8",
+          "Wren Herringbone 9",
+          "Wren Herringbone 10",
+          "Wren Herringbone 11",
+          "Wren Herringbone 12",
+          "Wren Herringbone 13",
+          "Wren Herringbone 14"
+        ]
+      }
+    ],
+    "shipping": "uk_courier",
+    "notes": "Upholstery range for a sofa and two armchairs. Main, contrast and cushion fabrics."
+  },
+  "expected": {
+    "subtotal_ex_vat": "1280.41",
+    "total_inc_vat": "1536.49",
+    "price_per_book": "32.01",
+    "base_cost": "929.56",
+    "volumes": 1,
+    "lead_time_days": 18,
+    "rules_fired": []
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "key": "06_heavy_fabric",
+  "description": "700 gsm fabric: board upgrade per page",
+  "as_of": "2026-12-01",
+  "rules_version": 1,
+  "rates_version": 1,
+  "spec": {
+    "customer_name": "Hollins Contract (synthetic)",
+    "customer_reference": "HH-3PS-AW27",
+    "delivery_postcode": "NR1 3QB",
+    "date_required": "2026-12-22",
+    "books": 50,
+    "book_type": "swatch_book",
+    "book_size": "a4",
+    "custom_width_mm": null,
+    "custom_height_mm": null,
+    "swatch_size": "100x100",
+    "swatches_per_page": null,
+    "edge_finish": "overlocked",
+    "cover": "bookcloth_wrapped",
+    "binding": "screw_post",
+    "eco_build": false,
+    "cover_graphics": "foil_block",
+    "swatch_labels": true,
+    "mock_up": false,
+    "fabrics": [
+      {
+        "name": "Brecks Chenille",
+        "usage": "main",
+        "composition": "",
+        "weight_gsm": 700,
+        "roll_width_cm": 140,
+        "supply": "pike",
+        "price_per_metre": "18.90",
+        "colourways": [
+          "Brecks Chenille 1",
+          "Brecks Chenille 2",
+          "Brecks Chenille 3",
+          "Brecks Chenille 4",
+          "Brecks Chenille 5",
+          "Brecks Chenille 6",
+          "Brecks Chenille 7",
+          "Brecks Chenille 8",
+          "Brecks Chenille 9",
+          "Brecks Chenille 10",
+          "Brecks Chenille 11",
+          "Brecks Chenille 12"
+        ]
+      }
+    ],
+    "shipping": "uk_courier",
+    "notes": "Upholstery range for a sofa and two armchairs. Main, contrast and cushion fabrics."
+  },
+  "expected": {
+    "subtotal_ex_vat": "1115.39",
+    "total_inc_vat": "1338.47",
+    "price_per_book": "22.31",
+    "base_cost": "813.62",
+    "volumes": 1,
+    "lead_time_days": 13,
+    "rules_fired": [
+      "R-007",
+      "R-010a"
+    ]
+  }
+}

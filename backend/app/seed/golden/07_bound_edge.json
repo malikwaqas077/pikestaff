@@ -1,0 +1,62 @@
+{
+  "key": "07_bound_edge",
+  "description": "Bound edges on 150 mm swatches: complexity +0.10",
+  "as_of": "2026-12-01",
+  "rules_version": 1,
+  "rates_version": 1,
+  "spec": {
+    "customer_name": "Thornbury Hotels (synthetic)",
+    "customer_reference": "HH-3PS-AW27",
+    "delivery_postcode": "NR1 3QB",
+    "date_required": "2026-12-22",
+    "books": 30,
+    "book_type": "swatch_book",
+    "book_size": "a3",
+    "custom_width_mm": null,
+    "custom_height_mm": null,
+    "swatch_size": "150x150",
+    "swatches_per_page": null,
+    "edge_finish": "bound_edge",
+    "cover": "bookcloth_wrapped",
+    "binding": "screw_post",
+    "eco_build": false,
+    "cover_graphics": "foil_block",
+    "swatch_labels": true,
+    "mock_up": false,
+    "fabrics": [
+      {
+        "name": "Nene Plush",
+        "usage": "main",
+        "composition": "",
+        "weight_gsm": 460,
+        "roll_width_cm": 140,
+        "supply": "pike",
+        "price_per_metre": "24.00",
+        "colourways": [
+          "Nene Plush 1",
+          "Nene Plush 2",
+          "Nene Plush 3",
+          "Nene Plush 4",
+          "Nene Plush 5",
+          "Nene Plush 6",
+          "Nene Plush 7",
+          "Nene Plush 8",
+          "Nene Plush 9"
+        ]
+      }
+    ],
+    "shipping": "uk_courier",
+    "notes": "Upholstery range for a sofa and two armchairs. Main, contrast and cushion fabrics."
+  },
+  "expected": {
+    "subtotal_ex_vat": "963.70",
+    "total_inc_vat": "1156.44",
+    "price_per_book": "32.12",
+    "base_cost": "701.26",
+    "volumes": 1,
+    "lead_time_days": 13,
+    "rules_fired": [
+      "R-009d"
+    ]
+  }
+}

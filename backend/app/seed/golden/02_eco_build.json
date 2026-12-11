@@ -1,0 +1,83 @@
+{
+  "key": "02_eco_build",
+  "description": "Eco build: sustainable bookcloth, stitched binding, glue-free mounting",
+  "as_of": "2026-12-01",
+  "rules_version": 1,
+  "rates_version": 1,
+  "spec": {
+    "customer_name": "Fenland Furnishings (synthetic)",
+    "customer_reference": "HH-3PS-AW27",
+    "delivery_postcode": "NR1 3QB",
+    "date_required": "2026-12-22",
+    "books": 50,
+    "book_type": "swatch_book",
+    "book_size": "a4",
+    "custom_width_mm": null,
+    "custom_height_mm": null,
+    "swatch_size": "100x100",
+    "swatches_per_page": null,
+    "edge_finish": "pinked",
+    "cover": "sustainable_bookcloth",
+    "binding": "stitched",
+    "eco_build": true,
+    "cover_graphics": "foil_block",
+    "swatch_labels": true,
+    "mock_up": false,
+    "fabrics": [
+      {
+        "name": "Ely Linen",
+        "usage": "main",
+        "composition": "",
+        "weight_gsm": 300,
+        "roll_width_cm": 140,
+        "supply": "pike",
+        "price_per_metre": "12.50",
+        "colourways": [
+          "Ely Linen 1",
+          "Ely Linen 2",
+          "Ely Linen 3",
+          "Ely Linen 4",
+          "Ely Linen 5",
+          "Ely Linen 6",
+          "Ely Linen 7",
+          "Ely Linen 8",
+          "Ely Linen 9",
+          "Ely Linen 10"
+        ]
+      },
+      {
+        "name": "Ouse Weave",
+        "usage": "contrast",
+        "composition": "",
+        "weight_gsm": 340,
+        "roll_width_cm": 140,
+        "supply": "pike",
+        "price_per_metre": "12.50",
+        "colourways": [
+          "Ouse Weave 1",
+          "Ouse Weave 2",
+          "Ouse Weave 3",
+          "Ouse Weave 4",
+          "Ouse Weave 5",
+          "Ouse Weave 6",
+          "Ouse Weave 7",
+          "Ouse Weave 8"
+        ]
+      }
+    ],
+    "shipping": "uk_courier",
+    "notes": "Upholstery range for a sofa and two armchairs. Main, contrast and cushion fabrics."
+  },
+  "expected": {
+    "subtotal_ex_vat": "1215.35",
+    "total_inc_vat": "1458.42",
+    "price_per_book": "24.31",
+    "base_cost": "887.67",
+    "volumes": 1,
+    "lead_time_days": 13,
+    "rules_fired": [
+      "R-006c",
+      "R-010a"
+    ]
+  }
+}

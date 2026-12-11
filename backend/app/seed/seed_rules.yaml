@@ -1,0 +1,258 @@
+# Pike Textiles quote builder: seed rule set (v1)
+#
+# Configuration knowledge lives here, not in code: the option lists the
+# configure form shows, and the rules that constrain, warn about and modify a
+# quote. Conditions are JSON Logic, evaluated by a small safe interpreter.
+#
+# Variables a condition can use:
+#   spec.*     the designer's inputs (books, binding, eco_build, ...)
+#   option.*   attributes of the chosen options (option.book_type.moq, ...)
+#   derived.*  quantities the engine works out (distinct_swatches, volumes, ...)
+#   rates.*    values from the live rate set (rates.max_swatches_per_book, ...)
+#   flags.*    flags set by earlier rules (flags.eco_mounting)
+#
+# ALL VALUES ARE ESTIMATES for the prototype, to be confirmed with Pike.
+version: 1
+
+options:
+  book_type:
+    - {key: swatch_book, label: "Swatch book (bound)", attrs: {moq: 25}}
+    - {key: ring_binder, label: "Ring binder", attrs: {moq: 25}}
+    - {key: hanger_card, label: "Hanger card", attrs: {moq: 50}}
+    - {key: waterfall, label: "Waterfall", attrs: {moq: 20}}
+  book_size:
+    - {key: a5, label: "A5 (148 x 210 mm)", attrs: {w: 148, h: 210, cover_multiplier: 0.6, page_rate: page_card_a5}}
+    - {key: a4, label: "A4 (210 x 297 mm)", attrs: {w: 210, h: 297, cover_multiplier: 1.0, page_rate: page_card_a4}}
+    - {key: a3, label: "A3 (297 x 420 mm)", attrs: {w: 297, h: 420, cover_multiplier: 1.8, page_rate: page_card_a3}}
+    - {key: custom, label: "Custom (width x height mm)", attrs: {cover_multiplier: 1.0, page_rate: page_card_a4}}
+  swatch_size:
+    - {key: "75x75", label: "75 x 75 mm", attrs: {w: 75, h: 75}}
+    - {key: "100x100", label: "100 x 100 mm", attrs: {w: 100, h: 100}}
+    - {key: "150x150", label: "150 x 150 mm", attrs: {w: 150, h: 150}}
+    - {key: "200x300", label: "200 x 300 mm", attrs: {w: 200, h: 300}}
+  edge_finish:
+    - {key: straight_cut, label: "Straight cut"}
+    - {key: pinked, label: "Pinked"}
+    - {key: overlocked, label: "Overlocked"}
+    - {key: bound_edge, label: "Bound edge"}
+  cover:
+    - {key: printed_board, label: "Printed board", attrs: {rate: cover_printed_board}}
+    - {key: bookcloth_wrapped, label: "Bookcloth wrapped", attrs: {rate: cover_bookcloth_wrapped}}
+    - {key: sustainable_bookcloth, label: "Sustainable bookcloth", attrs: {rate: cover_sustainable_bookcloth}}
+    - {key: pvc_coated, label: "PVC-coated", attrs: {rate: cover_pvc_coated}}
+  binding:
+    - {key: screw_post, label: "Screw post", attrs: {rate: binding_screw_post, splittable: true}}
+    - {key: ring, label: "Ring", attrs: {rate: binding_ring, splittable: true}}
+    - {key: wire_o, label: "Wire-O", attrs: {rate: binding_wire_o, splittable: true}}
+    - {key: stitched, label: "Stitched (glue-free)", attrs: {rate: binding_stitched, splittable: false}}
+  cover_graphics:
+    - {key: none, label: "None"}
+    - {key: foil_block, label: "Foil block (1 colour)", attrs: {setup_rate: foil_block_setup, per_book_rate: foil_block_per_book}}
+    - {key: full_colour, label: "Full-colour print", attrs: {setup_rate: full_colour_print_setup, per_book_rate: full_colour_print_per_book}}
+  shipping:
+    - {key: collection, label: "Collection from Wisbech"}
+    - {key: uk_pallet, label: "UK mainland pallet"}
+    - {key: uk_courier, label: "UK courier"}
+    - {key: eu_courier, label: "EU courier"}
+    - {key: rest_of_world, label: "Rest of world"}
+  usage:
+    - {key: main, label: "Main"}
+    - {key: contrast, label: "Contrast"}
+    - {key: cushion, label: "Cushion"}
+    - {key: other, label: "Other"}
+
+rules:
+  # ---------------------------------------------------------------- volumes
+  - id: R-001
+    name: Max distinct swatches per book
+    type: constraint
+    condition: true
+    effect:
+      action: set_limit
+      limit: max_swatches_per_volume
+      value: {"var": "rates.max_swatches_per_book"}
+    message: "Max {limit} distinct swatches per book, so this set needs {volumes} volumes"
+
+  - id: R-002a
+    name: Max pages, screw post binding
+    type: constraint
+    condition: {"==": [{"var": "spec.binding"}, "screw_post"]}
+    effect: {action: set_limit, limit: max_pages_per_volume, value: 30}
+    message: "Screw post binding holds max {limit} pages, so this set needs {volumes} volumes"
+  - id: R-002b
+    name: Max pages, ring binding
+    type: constraint
+    condition: {"==": [{"var": "spec.binding"}, "ring"]}
+    effect: {action: set_limit, limit: max_pages_per_volume, value: 40}
+    message: "Ring binding holds max {limit} pages, so this set needs {volumes} volumes"
+  - id: R-002c
+    name: Max pages, Wire-O binding
+    type: constraint
+    condition: {"==": [{"var": "spec.binding"}, "wire_o"]}
+    effect: {action: set_limit, limit: max_pages_per_volume, value: 25}
+    message: "Wire-O binding holds max {limit} pages, so this set needs {volumes} volumes"
+  - id: R-002d
+    name: Max pages, stitched binding
+    type: constraint
+    condition: {"==": [{"var": "spec.binding"}, "stitched"]}
+    effect: {action: set_limit, limit: max_pages_per_volume, value: 20}
+    message: "Stitched binding holds max {limit} pages, so this set needs {volumes} volumes"
+  - id: R-002e
+    name: Binding cannot be split
+    type: constraint
+    condition:
+      and:
+        - {">": [{"var": "derived.volumes"}, 1]}
+        - {"!": {"var": "option.binding.splittable"}}
+    effect: {action: block}
+    message: "This binding can't be split into volumes. Choose another binding or reduce the colourways."
+
+  # ---------------------------------------------------------------- page fit
+  - id: R-003
+    name: Swatch must fit the page
+    type: constraint
+    condition: {"<": [{"var": "derived.max_swatches_per_page"}, 1]}
+    effect: {action: block}
+    message: "A {spec.swatch_size} mm swatch does not fit a {spec.book_size} page with {rates.page_margin_mm} mm margins. Choose a smaller swatch or a larger book."
+  - id: R-003b
+    name: Swatches per page within page fit
+    type: constraint
+    condition: {">": [{"var": "derived.swatches_per_page"}, {"var": "derived.max_swatches_per_page"}]}
+    effect: {action: block}
+    message: "Only {max_swatches_per_page} swatches of this size fit a page; {swatches_per_page} were asked for."
+
+  # ---------------------------------------------------------------- MOQ
+  - id: R-004
+    name: Below minimum order quantity
+    type: warning
+    condition: {"<": [{"var": "spec.books"}, {"var": "option.book_type.moq"}]}
+    effect:
+      action: add_line
+      category: adjustments
+      description: "Small-run charge (below MOQ of {option.book_type.moq} books)"
+      quantity: 1
+      unit: job
+      rate: small_run_charge
+    message: "{books} books is below the minimum order of {option.book_type.moq} for this book type, so a small-run charge is added"
+
+  # ---------------------------------------------------------------- lead time
+  - id: R-005a
+    name: Date required in the past or too close
+    type: constraint
+    condition: {"<": [{"var": "derived.working_days_available"}, {"var": "rates.min_working_days"}]}
+    effect: {action: block}
+    message: "The date required leaves {working_days_available} working days. At least {rates.min_working_days} are needed for any job."
+  - id: R-005b
+    name: Rush job, short by up to 3 days
+    type: warning
+    condition:
+      and:
+        - {">": [{"var": "derived.shortfall_days"}, 0]}
+        - {"<=": [{"var": "derived.shortfall_days"}, 3]}
+    effect: {action: rush_surcharge, amount: {"var": "rates.rush_surcharge_low"}}
+    message: "Needs {lead_time_days} working days but only {working_days_available} are available, so a {pct}% rush surcharge on labour applies"
+  - id: R-005c
+    name: Rush job, short by more than 3 days
+    type: warning
+    condition: {">": [{"var": "derived.shortfall_days"}, 3]}
+    effect: {action: rush_surcharge, amount: {"var": "rates.rush_surcharge_high"}}
+    message: "Needs {lead_time_days} working days but only {working_days_available} are available, so a {pct}% rush surcharge on labour applies"
+
+  # ---------------------------------------------------------------- eco build
+  - id: R-006a
+    name: Eco build is PVC-free
+    type: constraint
+    condition: {"var": "spec.eco_build"}
+    effect: {action: disallow, field: cover, values: [pvc_coated]}
+    message: "Eco build is PVC-free, so a PVC-coated cover can't be used. Choose sustainable bookcloth."
+  - id: R-006b
+    name: Eco build is glue-free (binding)
+    type: constraint
+    condition: {"var": "spec.eco_build"}
+    effect: {action: disallow, field: binding, values: [ring, wire_o]}
+    message: "Eco build uses screw post or stitched binding only (no PVC or glued mechanisms)."
+  - id: R-006c
+    name: Eco build mounting
+    type: derivation
+    condition: {"var": "spec.eco_build"}
+    effect: {action: set_flags, flags: {adhesive: false, eco_mounting: true}}
+    message: "Eco build: no adhesive line, glue-free mounting takes longer per swatch"
+
+  # ---------------------------------------------------------------- materials
+  - id: R-007
+    name: Heavy fabric needs a heavier board
+    type: derivation
+    condition: {">": [{"var": "derived.max_gsm"}, {"var": "rates.heavy_fabric_gsm"}]}
+    effect:
+      action: add_line
+      category: materials
+      description: "Board upgrade for heavy fabric ({derived.max_gsm} gsm)"
+      quantity: {"var": "derived.total_pages"}
+      unit: page
+      rate: board_upgrade_heavy_fabric
+    message: "A fabric is {max_gsm} gsm (over {rates.heavy_fabric_gsm}), so pages use a heavier board"
+
+  - id: R-008
+    name: Bound edge needs a 100 mm swatch
+    type: constraint
+    condition:
+      and:
+        - {"==": [{"var": "spec.edge_finish"}, "bound_edge"]}
+        - {"<": [{"var": "derived.swatch_w_mm"}, 100]}
+    effect: {action: block}
+    message: "A bound edge needs a swatch of at least 100 x 100 mm. Choose a larger swatch or another edge finish."
+
+  # ---------------------------------------------------------------- complexity (R-009)
+  - id: R-009a
+    name: "Complexity: 31 to 60 distinct swatches"
+    type: pricing_modifier
+    condition:
+      and:
+        - {">=": [{"var": "derived.distinct_swatches"}, 31]}
+        - {"<=": [{"var": "derived.distinct_swatches"}, 60]}
+    effect: {action: add_complexity, amount: 0.10}
+    message: "{distinct_swatches} distinct swatches adds {amount} to the complexity factor"
+  - id: R-009b
+    name: "Complexity: over 60 distinct swatches"
+    type: pricing_modifier
+    condition: {">": [{"var": "derived.distinct_swatches"}, 60]}
+    effect: {action: add_complexity, amount: 0.20}
+    message: "{distinct_swatches} distinct swatches adds {amount} to the complexity factor"
+  - id: R-009c
+    name: "Complexity: mixed fabric weights"
+    type: pricing_modifier
+    condition: {">": [{"var": "derived.gsm_ratio"}, 2]}
+    effect: {action: add_complexity, amount: 0.05}
+    message: "Fabric weights vary by more than 2x ({min_gsm} to {max_gsm} gsm), adding {amount} to the complexity factor"
+  - id: R-009d
+    name: "Complexity: bound edge finish"
+    type: pricing_modifier
+    condition: {"==": [{"var": "spec.edge_finish"}, "bound_edge"]}
+    effect: {action: add_complexity, amount: 0.10}
+    message: "Bound edges add {amount} to the complexity factor"
+  - id: R-009e
+    name: "Complexity: more than one volume"
+    type: pricing_modifier
+    condition: {">": [{"var": "derived.volumes"}, 1]}
+    effect: {action: add_complexity, amount: 0.05}
+    message: "{volumes} volumes per set adds {amount} to the complexity factor"
+
+  # ---------------------------------------------------------------- volume breaks (R-010)
+  - id: R-010a
+    name: "Volume break: 50 to 199 books"
+    type: pricing_modifier
+    condition: {"and": [{">=": [{"var": "spec.books"}, 50]}, {"<=": [{"var": "spec.books"}, 199]}]}
+    effect: {action: labour_multiplier, amount: 0.92}
+    message: "{books} books is in the 50 to 199 band, so labour is charged at x{factor}"
+  - id: R-010b
+    name: "Volume break: 200 to 499 books"
+    type: pricing_modifier
+    condition: {"and": [{">=": [{"var": "spec.books"}, 200]}, {"<=": [{"var": "spec.books"}, 499]}]}
+    effect: {action: labour_multiplier, amount: 0.85}
+    message: "{books} books is in the 200 to 499 band, so labour is charged at x{factor}"
+  - id: R-010c
+    name: "Volume break: 500 books and over"
+    type: pricing_modifier
+    condition: {">=": [{"var": "spec.books"}, 500]}
+    effect: {action: labour_multiplier, amount: 0.80}
+    message: "{books} books is in the 500+ band, so labour is charged at x{factor}"
