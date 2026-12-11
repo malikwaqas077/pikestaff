@@ -249,7 +249,7 @@ def mine_suggestions(
             v = r["attrs"].get(a)
             if v is not None:
                 groups[(a, str(v))].append(r)
-    candidates = []
+    candidates: list[dict[str, Any]] = []
     for (attr, value), recs in groups.items():
         if len(recs) < min_n:
             continue

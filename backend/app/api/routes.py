@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session
 from ..db import OverrideRecord, Quote, RuleSuggestion
 from ..engine.models import Override, QuoteResult, QuoteSpec
 from ..engine.validate import RuleSetInvalid
-from ..seedload import example_spec, load_yaml, SEED_DIR
+from ..seedload import SEED_DIR, example_spec, load_yaml
 from ..services import audit, impact, insights, intake, knowledge, pdf, quotes
 from ..services.llm import RateLimiter
 

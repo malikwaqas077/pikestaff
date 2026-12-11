@@ -147,7 +147,7 @@ def validate_extraction(raw: dict[str, Any], rules: RuleSet, today: date) -> dic
         spec[name] = v
         fields[name] = {"value": v, "confidence": conf, "source": src}
 
-    fabrics = []
+    fabrics: list[dict[str, Any]] = []
     for i, f in enumerate(raw.get("fabrics") or [], start=1):
         if not isinstance(f, dict):
             continue
@@ -194,8 +194,10 @@ def validate_extraction(raw: dict[str, Any], rules: RuleSet, today: date) -> dic
 
     ask = [n.replace("_", " ") for n in REQUIRED if n not in spec]
     for x in fabrics:
-        for m in x["missing"]:
-            ask.append(f"{x['fabric']['name']}: {m}")
+        missing_list: list[str] = x["missing"]
+        fab_name = str(x["fabric"]["name"])
+        for m in missing_list:
+            ask.append(f"{fab_name}: {m}")
     return {"spec": spec, "fields": fields, "ask_customer": ask, "dropped": dropped}
 
 

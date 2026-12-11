@@ -11,8 +11,9 @@ rounding into prices.
 from __future__ import annotations
 
 import math
+from collections.abc import Callable, Iterator
 from decimal import Decimal, InvalidOperation
-from typing import Any, Callable, Iterator
+from typing import Any
 
 Logic = Any
 
@@ -84,7 +85,7 @@ def _op_eq(a: Any, b: Any) -> bool:
 
 def _chain(cmp: Callable[[Any, Any], bool]) -> Callable[..., bool]:
     def run(*vals: Any) -> bool:
-        pairs = list(zip(vals, vals[1:]))
+        pairs = list(zip(vals, vals[1:], strict=False))
         for a, b in pairs:
             x, y = _cmp_values(a, b)
             if x is None or y is None:

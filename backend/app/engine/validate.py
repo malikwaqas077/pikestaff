@@ -155,10 +155,10 @@ def validate_rules(rules: RuleSet, rates: RateSet) -> list[str]:
                 errors += _check_vars(where + " quantity", eff.quantity, rules, rate_keys)
 
     for field, opts in rules.options.items():
-        keys = [o.key for o in opts]
-        if len(keys) != len(set(keys)):
+        opt_keys = [o.key for o in opts]
+        if len(opt_keys) != len(set(opt_keys)):
             errors.append(f"options.{field}: duplicate option key")
-        if not keys:
+        if not opt_keys:
             errors.append(f"options.{field}: needs at least one option")
         for o in opts:
             for attr in ("rate", "page_rate", "setup_rate", "per_book_rate"):
