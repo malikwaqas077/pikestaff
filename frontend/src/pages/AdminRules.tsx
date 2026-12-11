@@ -384,7 +384,7 @@ function OptionsEditor({ options, onChange, canEdit }: { options: Record<string,
           {Object.keys(options).map((f) => (
             <li key={f}>
               <button type="button" onClick={() => setField(f)} className={clsx('w-full rounded-md px-2 py-1 text-left text-[13px]', f === field ? 'bg-ink text-white' : 'hover:bg-linen')}>
-                {humanise(f)} <span className="opacity-60">({options[f].length})</span>
+                {humanise(f)} <span className="opacity-80">({options[f].length})</span>
               </button>
             </li>
           ))}

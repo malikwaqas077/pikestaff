@@ -62,7 +62,7 @@ export function RulesPanel({ result }: { result: QuoteResult }) {
               <span className="sr-only">{r.severity}: </span>
               {r.message}
             </span>
-            <span className="shrink-0 font-mono text-[10.5px] opacity-80" title={`${r.name} (rule version ${r.version})`}>
+            <span className="shrink-0 font-mono text-[10.5px] text-ink-soft" title={`${r.name} (rule version ${r.version})`}>
               {r.rule_id}
             </span>
           </li>

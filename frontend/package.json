@@ -1,5 +1,5 @@
 {
-  "name": "frontend",
+  "name": "pike-quote-frontend",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -7,7 +7,10 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "typecheck": "tsc -b"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "^5.3.1",
