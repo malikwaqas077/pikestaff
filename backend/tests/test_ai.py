@@ -228,3 +228,19 @@ def test_insights_unusual_flags_need_comparables(client):
         # very few waterfall quotes with 81+ swatches exist, so no statistical flag is raised
         flags = insights.unusual_flags(s, spec, r)
         assert not any(f["kind"] == "statistical" for f in flags)
+
+
+def test_AI_01_replay_client_fills_the_clear_sample(rules, monkeypatch):
+    from app.services.llm import LLMUnavailable, ReplayLLM, get_llm
+
+    monkeypatch.setenv("PIKE_LLM", "replay")
+    llm = get_llm()
+    assert isinstance(llm, ReplayLLM)
+    out = intake.extract_spec("Our reference is HH-AW27-01. 60 books", rules, llm, TODAY)
+    assert out["available"] and out["spec"]["books"] == 60 and len(out["spec"]["fabrics"]) == 3
+    assert out["fields"]["cover"]["confidence"] == "medium" and out["ask_customer"] == []
+    try:
+        llm.complete_json("s", "some other email", {})
+        raise AssertionError("replay should refuse unknown text")
+    except LLMUnavailable:
+        pass

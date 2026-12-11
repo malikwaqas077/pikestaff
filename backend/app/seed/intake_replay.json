@@ -1,0 +1,146 @@
+{
+ "HH-AW27-01": {
+  "customer_name": {
+   "value": "Harbour & Hale Furniture (synthetic)",
+   "confidence": "high",
+   "source": "Priya Shah, Harbour & Hale Furniture"
+  },
+  "customer_reference": {
+   "value": "HH-AW27-01",
+   "confidence": "high",
+   "source": "Our reference is HH-AW27-01"
+  },
+  "delivery_postcode": {
+   "value": "NR1 3QB",
+   "confidence": "high",
+   "source": "delivered by UK courier to NR1 3QB"
+  },
+  "date_required": {
+   "value": "2027-01-26",
+   "confidence": "high",
+   "source": "by 26 January 2027"
+  },
+  "books": {
+   "value": 60,
+   "confidence": "high",
+   "source": "need 60 A4 swatch books"
+  },
+  "book_type": {
+   "value": "swatch_book",
+   "confidence": "medium",
+   "source": "swatch books"
+  },
+  "book_size": {
+   "value": "a4",
+   "confidence": "high",
+   "source": "60 A4 swatch books"
+  },
+  "swatch_size": {
+   "value": "100x100",
+   "confidence": "high",
+   "source": "100 x 100 mm swatches"
+  },
+  "edge_finish": {
+   "value": "pinked",
+   "confidence": "high",
+   "source": "with pinked edges"
+  },
+  "cover": {
+   "value": "bookcloth_wrapped",
+   "confidence": "medium",
+   "source": "bookcloth covers"
+  },
+  "binding": {
+   "value": "screw_post",
+   "confidence": "high",
+   "source": "screw post binding"
+  },
+  "eco_build": {
+   "value": null,
+   "confidence": "low",
+   "source": ""
+  },
+  "cover_graphics": {
+   "value": "foil_block",
+   "confidence": "medium",
+   "source": "our logo foil blocked"
+  },
+  "swatch_labels": {
+   "value": true,
+   "confidence": "high",
+   "source": "printed labels on each swatch"
+  },
+  "mock_up": {
+   "value": null,
+   "confidence": "low",
+   "source": ""
+  },
+  "shipping": {
+   "value": "uk_courier",
+   "confidence": "high",
+   "source": "delivered by UK courier"
+  },
+  "fabrics": [
+   {
+    "name": "Alder Velvet",
+    "usage": "main",
+    "composition": "",
+    "weight_gsm": 420,
+    "roll_width_cm": 140,
+    "supply": "pike",
+    "price_per_metre": 14.2,
+    "colourways": [
+     "Ink",
+     "Moss",
+     "Rust",
+     "Oat",
+     "Slate",
+     "Clay",
+     "Fern",
+     "Dove"
+    ],
+    "confidence": "high",
+    "source": "Alder Velvet, main fabric, 420 gsm, 140 cm roll, \u00a314.20/m"
+   },
+   {
+    "name": "Wren Boucle",
+    "usage": "contrast",
+    "composition": "",
+    "weight_gsm": 540,
+    "roll_width_cm": 137,
+    "supply": "pike",
+    "price_per_metre": 21.5,
+    "colourways": [
+     "Chalk",
+     "Pebble",
+     "Charcoal",
+     "Sand",
+     "Ochre",
+     "Sage"
+    ],
+    "confidence": "high",
+    "source": "Wren Boucle, contrast, 540 gsm, 137 cm, \u00a321.50/m"
+   },
+   {
+    "name": "Marsh Weave",
+    "usage": "cushion",
+    "composition": "cotton",
+    "weight_gsm": 260,
+    "roll_width_cm": 150,
+    "supply": "pike",
+    "price_per_metre": 9.8,
+    "colourways": [
+     "Natural",
+     "Indigo",
+     "Terracotta",
+     "Olive",
+     "Blush",
+     "Mustard"
+    ],
+    "confidence": "medium",
+    "source": "Marsh Weave cotton for cushions, 260 gsm, 150 cm, \u00a39.80/m"
+   }
+  ],
+  "notes": "Three-piece suite (sofa and two armchairs) for AW27 showrooms."
+ }
+}

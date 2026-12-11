@@ -7,8 +7,9 @@ async function asUser(page: Page, id: string) {
 
 test('CFG-06: the example prices instantly and every line shows where it comes from', async ({ page }) => {
   await page.goto('./#/')
-  // The example uses today's date, so the total depends on the live date's lead time; check the shape not the pennies.
-  await expect(page.getByTestId('total-ex-vat')).toContainText('£')
+  // Golden quote 01 is this example; its date is always today + 21 days, so the price matches it to the penny.
+  await expect(page.getByTestId('total-ex-vat')).toHaveText('£1,330.55')
+  await expect(page.getByTestId('derived')).toContainText('24')
   await expect(page.getByRole('heading', { name: /How the price is built/ })).toBeVisible()
   await expect(page.locator('[data-line="labour_cutting"]')).toContainText('worker_rate')
 })
@@ -61,8 +62,9 @@ test('WF-01..03: admin drafts a rate change, sees impact, approver makes it live
   await page.getByRole('button', { name: 'Save as draft' }).click()
   await page.getByRole('button', { name: /Review impact and submit/ }).click()
   await expect(page.getByText('Quotes checked')).toBeVisible()
-  await expect(page.getByText(/Would change/)).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Biggest movers' })).toBeVisible()
   await page.getByRole('button', { name: 'Submit for approval' }).click()
+  await expect(page.getByRole('heading', { name: /Rate set v2/ })).toContainText('pending')
   await expect(page.getByRole('button', { name: 'Approve and make live' })).toBeDisabled() // the author cannot approve
   await asUser(page, 'jo.approver')
   await page.getByRole('button', { name: 'Approve and make live' }).click()
@@ -117,3 +119,17 @@ for (const [name, path] of [
     expect(summary).toEqual([])
   })
 }
+
+test('AI-01: email intake drafts the spec, designer confirms, then it prices', async ({ page }) => {
+  await page.goto('./#/')
+  await page.getByRole('button', { name: /Start from a customer email/ }).click()
+  await page.getByRole('button', { name: 'Clear enquiry' }).click()
+  await page.getByRole('button', { name: 'Draft the spec' }).click()
+  await expect(page.getByText('Check the AI draft before pricing.')).toBeVisible()
+  await expect(page.getByTestId('total-ex-vat')).toHaveCount(0) // nothing priced before confirmation
+  await expect(page.getByLabel('Number of books')).toHaveValue('60')
+  await expect(page.getByText('AI · medium').first()).toBeVisible()
+  await page.getByRole('button', { name: 'Confirm spec' }).click()
+  await expect(page.getByTestId('total-ex-vat')).toContainText('£')
+  await expect(page.getByTestId('derived')).toContainText('20')
+})

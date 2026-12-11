@@ -72,6 +72,30 @@ export function RulesPanel({ result }: { result: QuoteResult }) {
   )
 }
 
+/** CFG-05: quantities the engine works out, updated as the designer types. */
+export function DerivedStrip({ derived }: { derived: Record<string, any> }) {
+  if (!derived || derived.distinct_swatches === undefined) return null
+  const metres = Object.values((derived.fabric_metres ?? {}) as Record<string, string>).reduce((n, v) => n + Number(v), 0)
+  const items: [string, string][] = [
+    ['Distinct swatches', String(derived.distinct_swatches)],
+    ['Swatches per page', String(derived.swatches_per_page ?? '–')],
+    ['Pages per book', String(derived.pages_per_book ?? '–')],
+    ['Volumes per set', String(derived.volumes ?? 1)],
+    ['Fabric needed', metres ? `${metres.toFixed(1)} m` : '–'],
+    ['Shipping weight', derived.total_weight_kg ? `${Number(derived.total_weight_kg).toFixed(1)} kg` : '–'],
+  ]
+  return (
+    <dl className="grid grid-cols-3 gap-x-4 gap-y-2 rounded-xl border border-thread bg-white px-4 py-3 sm:grid-cols-6" aria-label="Derived quantities" data-testid="derived">
+      {items.map(([k, v]) => (
+        <div key={k} className="flex flex-col">
+          <dt className="text-[11px] text-ink-soft">{k}</dt>
+          <dd className="num text-[15px] font-semibold">{v}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
 export function QuoteBreakdown({
   result,
   overrides,

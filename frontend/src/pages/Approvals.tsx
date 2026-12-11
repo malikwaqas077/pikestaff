@@ -209,7 +209,7 @@ function Review({ kind, version }: { kind: 'rules' | 'rates'; version: number })
             <input id="review-note" value={note} onChange={(e) => setNote(e.target.value)} placeholder={d.status === 'pending' ? 'Approval or rejection note (needed to reject)' : 'Note for the approver'} className="h-9 min-w-[260px] flex-1 rounded-md border border-thread px-2.5 text-[13px]" />
             {d.status === 'draft' && user?.role === 'admin' && (
               <>
-                <Button onClick={() => act.mutate('submit')}>Submit for approval</Button>
+                <Button onClick={() => act.mutate('submit')} disabled={act.isPending}>Submit for approval</Button>
                 <Button variant="ghost" onClick={() => discard.mutate()}>
                   Discard draft
                 </Button>
@@ -217,10 +217,10 @@ function Review({ kind, version }: { kind: 'rules' | 'rates'; version: number })
             )}
             {d.status === 'pending' && (
               <>
-                <Button variant="clay" onClick={() => act.mutate('approve')} disabled={!canApprove}>
+                <Button variant="clay" onClick={() => act.mutate('approve')} disabled={!canApprove || act.isPending}>
                   <CheckCircle2 size={15} /> Approve and make live
                 </Button>
-                <Button variant="secondary" onClick={() => act.mutate('reject')} disabled={!canApprove}>
+                <Button variant="secondary" onClick={() => act.mutate('reject')} disabled={!canApprove || act.isPending}>
                   <XCircle size={15} /> Reject
                 </Button>
               </>

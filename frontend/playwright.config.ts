@@ -21,7 +21,7 @@ export default defineConfig({
   webServer: {
     command: `uv run uvicorn app.main:app_factory --factory --port ${port}`,
     cwd: '../backend',
-    env: { PIKE_DATA_DIR: dataDir, PIKE_STATIC_DIR: '../frontend/dist', ANTHROPIC_API_KEY: '' },
+    env: { PIKE_DATA_DIR: dataDir, PIKE_STATIC_DIR: '../frontend/dist', ANTHROPIC_API_KEY: '', PIKE_LLM: 'replay' },
     url: `http://127.0.0.1:${port}/api/health`,
     reuseExistingServer: false,
     timeout: 120_000,

@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Copy, FilePlus2, FileText, History as HistoryIcon, RotateCcw, Save, Send, ShieldCheck } from 'lucide-react'
+import { BookOpen, CheckCheck, Copy, FilePlus2, FileText, History as HistoryIcon, RotateCcw, Save, Send, ShieldCheck } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { useNavigate, useParams } from 'react-router-dom'
@@ -9,7 +9,7 @@ import type { IntakeField, IntakeResponse, Override, PriceResponse, QuoteFull, Q
 import { FlagsPanel, SimilarPanel } from '../components/InsightPanels'
 import { IntakePanel } from '../components/IntakePanel'
 import { OverrideModal, type OverrideTarget } from '../components/OverrideModal'
-import { QuoteBreakdown } from '../components/QuoteBreakdown'
+import { DerivedStrip, QuoteBreakdown } from '../components/QuoteBreakdown'
 import { SpecFormFields } from '../components/SpecFormFields'
 import { Badge, Button, ErrorList, Field, inputCls, Modal, Spinner, StatusBadge } from '../components/ui'
 import { dateGB, gbp, signedGbp } from '../lib/format'
@@ -51,6 +51,7 @@ export function Configure() {
   const [ai, setAi] = useState<Record<string, IntakeField | undefined>>({})
   const [aiFabrics, setAiFabrics] = useState<{ confidence: string; source: string; missing: string[] }[]>([])
   const [touched, setTouched] = useState(false)
+  const [aiPending, setAiPending] = useState(false)
   const [saveErrors, setSaveErrors] = useState<string[]>([])
   const [lostOpen, setLostOpen] = useState(false)
   const [lostReason, setLostReason] = useState('')
@@ -100,7 +101,7 @@ export function Configure() {
   const live = useQuery({
     queryKey: ['price', debounced, ovKey, id],
     queryFn: () => post<PriceResponse>('price', { spec: JSON.parse(debounced!), overrides, quote_id: id ? Number(id) : undefined }),
-    enabled: !!debounced && !showStored,
+    enabled: !!debounced && !showStored && !aiPending,
     placeholderData: (prev) => prev,
   })
 
@@ -164,7 +165,19 @@ export function Configure() {
     setAiFabrics((r.fields.fabrics as any) ?? [])
     setOverrides([])
     setTouched(true)
+    setAiPending(true)
     trigger()
+  }
+
+  const loadExample = () => {
+    if (!example.data) return
+    loadedFor.current = 'example'
+    nav('/')
+    reset(fromSpec(example.data))
+    setOverrides([])
+    setAi({})
+    setAiFabrics([])
+    setAiPending(false)
   }
 
   const newBlank = () => {
@@ -174,6 +187,7 @@ export function Configure() {
     setOverrides([])
     setAi({})
     setAiFabrics([])
+    setAiPending(false)
   }
 
   const applyOverride = (o: Override) => {
@@ -206,6 +220,11 @@ export function Configure() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          {!id && (
+            <Button variant="ghost" onClick={loadExample}>
+              <BookOpen size={15} /> Load example
+            </Button>
+          )}
           <Button variant="ghost" onClick={newBlank}>
             <FilePlus2 size={15} /> Blank quote
           </Button>
@@ -225,12 +244,12 @@ export function Configure() {
             </>
           )}
           {(!q || q.status === 'draft' || touched) && (
-            <Button variant="secondary" onClick={() => save.mutate('draft')} disabled={save.isPending || !parsed.success}>
+            <Button variant="secondary" onClick={() => save.mutate('draft')} disabled={save.isPending || !parsed.success || aiPending}>
               <Save size={15} /> Save draft
             </Button>
           )}
           {(!q || q.status === 'draft') && (
-            <Button onClick={() => save.mutate('issued')} disabled={save.isPending || !parsed.success || !result?.ok}>
+            <Button onClick={() => save.mutate('issued')} disabled={save.isPending || !parsed.success || !result?.ok || aiPending}>
               <Send size={15} /> Issue quote
             </Button>
           )}
@@ -273,6 +292,17 @@ export function Configure() {
       )}
 
       {!id && <IntakePanel onResult={onIntake} />}
+      {aiPending && (
+        <div role="status" className="flex flex-wrap items-center gap-3 rounded-xl border border-amber-ai/40 bg-[#fffaf0] px-4 py-3 text-[13px]">
+          <span className="flex-1">
+            <strong>Check the AI draft before pricing.</strong> Fields marked amber are medium or low confidence; hover a badge to see the words it came from. Nothing is priced until you confirm.
+          </span>
+          <Button variant="clay" onClick={() => setAiPending(false)} disabled={!parsed.success}>
+            <CheckCheck size={15} /> Confirm spec
+          </Button>
+          {!parsed.success && <span className="w-full text-[12px] text-warn">Fill the highlighted fields first (see “Ask the customer”).</span>}
+        </div>
+      )}
 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,560px)]">
         <form onSubmit={(e) => e.preventDefault()} aria-label="Quote specification" noValidate>
@@ -286,8 +316,10 @@ export function Configure() {
           <div aria-live="polite" className="sr-only">
             {result?.ok && result.totals ? `Total ${gbp(result.totals.subtotal_ex_vat)} ex VAT` : result ? 'Quote blocked by a rule' : ''}
           </div>
+          {aiPending && <p className="rounded-lg border border-dashed border-amber-ai/50 p-6 text-center text-sm text-ink-soft">Confirm the AI-drafted spec to see a price.</p>}
+          {!aiPending && result?.derived && <DerivedStrip derived={result.derived} />}
           {!parsed.success && !result && <p className="rounded-lg border border-dashed border-thread p-6 text-center text-sm text-ink-soft">Fill the required fields to see a price.</p>}
-          {result && (
+          {result && !aiPending && (
             <div className={pending ? 'opacity-70 transition-opacity' : 'transition-opacity'}>
               <QuoteBreakdown result={result} overrides={overrides} onOverride={setOvTarget} readOnly={readOnly} />
             </div>

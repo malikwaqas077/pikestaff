@@ -94,7 +94,31 @@ class AnthropicLLM:
         return self._text(resp).strip()
 
 
+class ReplayLLM:
+    """Canned answers for the sample enquiries (PIKE_LLM=replay). Used by the end-to-end
+    tests and for offline demos; clearly labelled, never a real model."""
+
+    name = "replay (canned answers for the sample emails, not a live model)"
+
+    def __init__(self) -> None:
+        from app.seedload import SEED_DIR
+
+        with open(SEED_DIR / "intake_replay.json", encoding="utf-8") as fh:
+            self.answers: dict[str, dict[str, Any]] = json.load(fh)
+
+    def complete_json(self, system: str, user: str, schema: dict[str, Any]) -> dict[str, Any]:
+        for marker, payload in self.answers.items():
+            if marker in user:
+                return payload
+        raise LLMUnavailable("replay mode only knows the sample enquiries")
+
+    def complete_text(self, system: str, user: str, max_tokens: int = 400) -> str:
+        return ""
+
+
 def get_llm() -> LLMClient | None:
+    if os.environ.get("PIKE_LLM") == "replay":
+        return ReplayLLM()
     try:
         return AnthropicLLM()
     except LLMUnavailable:
