@@ -286,7 +286,8 @@ def mine_suggestions(
         verb = "increased" if med > 0 else "lowered"
         proposed = _proposed_rule(attr, value, med, rules)
         if med > 0:
-            suggestion = f"add a {abs(med):.0f}% labour modifier when {ATTR_LABEL[attr]} = {label}"
+            amt = proposed["effect"].get("amount")
+            suggestion = f"add {amt} to the complexity factor (labour time) when {ATTR_LABEL[attr]} = {label}"
         else:
             suggestion = f"add a warning on {label} quotes so the designer checks the price before issuing"
         explanation = (

@@ -1,0 +1,35 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/fraunces';
+
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Fraunces Variable', ui-serif, Georgia, serif;
+  --color-ink: #1f2a44;
+  --color-ink-soft: #3b4766;
+  --color-paper: #faf7f2;
+  --color-linen: #efe8dc;
+  --color-thread: #d9d0c1;
+  --color-clay: #8a5a2b;
+  --color-clay-soft: #c9884a;
+  --color-moss: #4f6b3a;
+  --color-moss-soft: #e5ecdc;
+  --color-amber-ai: #b7791f;
+  --color-alert: #b3261e;
+  --color-alert-soft: #fbe9e7;
+  --color-warn: #8a5a00;
+  --color-warn-soft: #fdf3dc;
+  --color-info: #2f5d8a;
+  --color-info-soft: #e6eef7;
+}
+
+html { background: var(--color-paper); color: var(--color-ink); }
+body { font-family: var(--font-sans); font-feature-settings: 'tnum' 1, 'cv11' 1; }
+.font-serif { font-variation-settings: 'SOFT' 50, 'WONK' 0; }
+.num { font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 2px solid var(--color-clay); outline-offset: 2px; border-radius: 4px; }
+.weave {
+  background-image:
+    repeating-linear-gradient(45deg, rgba(31,42,68,0.025) 0 2px, transparent 2px 6px),
+    repeating-linear-gradient(-45deg, rgba(138,90,43,0.025) 0 2px, transparent 2px 6px);
+}
