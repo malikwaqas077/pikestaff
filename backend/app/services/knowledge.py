@@ -49,7 +49,7 @@ def ensure_seeded(s: Session) -> None:
                     kind=kind,
                     version=1,
                     status="live",
-                    payload=model.model_dump(mode="json"),
+                    payload=model.model_dump(mode="json", exclude_none=True),
                     author="seed",
                     approver="seed",
                     note="Seed estimates for the prototype",
@@ -192,7 +192,7 @@ def create_draft(s: Session, kind: Kind, user: str, role: str, payload: dict[str
     version = _next_version(s, kind)
     body = payload if payload is not None else {k: v for k, v in live.payload.items() if k != "version"}
     model = validate_payload(s, kind, body, version)
-    stored = _bump_item_versions(kind, live.payload, model.model_dump(mode="json"))
+    stored = _bump_item_versions(kind, live.payload, model.model_dump(mode="json", exclude_none=True))
     row = KnowledgeVersion(kind=kind, version=version, status="draft", payload=stored, based_on=live.version, author=user, note=note)
     s.add(row)
     s.flush()
@@ -209,7 +209,7 @@ def update_draft(s: Session, kind: Kind, version: int, user: str, role: str, pay
     base = get_row(s, kind, row.based_on) if row.based_on else live_row(s, kind)
     model = validate_payload(s, kind, payload, version)
     before = row.payload
-    row.payload = _bump_item_versions(kind, base.payload, model.model_dump(mode="json"))
+    row.payload = _bump_item_versions(kind, base.payload, model.model_dump(mode="json", exclude_none=True))
     if note is not None:
         row.note = note
     s.flush()
