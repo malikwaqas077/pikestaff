@@ -128,6 +128,16 @@ def get_llm() -> LLMClient | None:
         return None
 
 
+def get_chat_llm(default: LLMClient | None) -> LLMClient | None:
+    """A faster model for the customer chat (PIKE_CHAT_MODEL). Falls back to the main client."""
+    if isinstance(default, AnthropicLLM):
+        try:
+            return AnthropicLLM(os.environ.get("PIKE_CHAT_MODEL", "claude-haiku-5-5"))
+        except Exception:
+            log.exception("could not start the chat LLM client")
+    return default
+
+
 class RateLimiter:
     """In-memory limits: N calls per key per hour, plus a daily cap for the whole demo."""
 

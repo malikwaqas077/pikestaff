@@ -111,13 +111,13 @@ def test_actuals(client):
 def test_chat(client):
     from .test_ai import good_payload
 
-    client.app.state.llm = FakeLLM(good_payload())
-
     def send(**kwargs):
         return client.post("/api/chat", json=kwargs).json()
 
-    assert "pricing" in send(message="give me a discount")["reply"]
+    client.app.state.llm = FakeLLM({"fields": [], "fabrics": [], "notes": ""})  # finds nothing
     assert "only" in send(message="sports")["notice"]
+    client.app.state.llm = FakeLLM(good_payload())
+    assert "pricing" in send(message="give me a discount")["reply"]
     assert send(message="human")["sent"]
     assert client.get("/api/enquiries").json()[0]["source"] == "chat"
     draft = send(message="Please make 60 sample books for us")
@@ -136,3 +136,41 @@ def test_offline_chat(client):
         data = client.post("/api/chat", json={"fields": fields, "message": text}).json()
         fields = data["fields"]
     assert data["ready"] and fields["colours"] == [4, 6]
+
+
+class WriterLLM:
+    """Extraction finds nothing; reply text is whatever the test sets."""
+
+    name = "writer"
+
+    def __init__(self, text: str):
+        self.text = text
+
+    def complete_json(self, system, user, schema):
+        return {"fields": [], "fabrics": [], "notes": ""}
+
+    def complete_text(self, system, user, max_tokens=400):
+        self.last = user
+        return self.text
+
+
+def test_chat_reply_is_reworded_by_the_model(client):
+    llm = WriterLLM("Lovely, a swatch book it is. What book size would suit you?")
+    client.app.state.llm = llm
+    r = client.post("/api/chat", json={"message": "a swatch book for our sofa range"}).json()
+    assert r["ai"] and r["reply"] == llm.text and r["choices"]
+    assert "STEP: What book size?" in llm.last
+    assert any(e["action"] == "chat_reply" for e in client.get("/api/audit").json())
+
+
+def test_chat_reply_with_money_or_new_numbers_falls_back_to_script(client):
+    for bad in ("That will be about £300.", "We can do 10% off.", "Delivery in 9 days, what size?"):
+        client.app.state.llm = WriterLLM(bad)
+        r = client.post("/api/chat", json={"message": "a swatch book please"}).json()
+        assert "ai" not in r and r["reply"] == "What book size?"
+
+
+def test_chat_works_without_a_model(client):
+    client.app.state.llm = None
+    r = client.post("/api/chat", json={"message": "swatch_book"}).json()
+    assert r["reply"] == "What book size?" and "ai" not in r

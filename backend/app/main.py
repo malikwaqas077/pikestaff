@@ -23,7 +23,7 @@ from .config import Settings
 from .db import Database
 from .services import actuals, synthetic
 from .services.capture import SpeechService
-from .services.llm import LLMClient, RateLimiter, get_llm
+from .services.llm import LLMClient, RateLimiter, get_chat_llm, get_llm
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 log = logging.getLogger("pike")
@@ -59,6 +59,10 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None | str = "
     app.state.settings = settings
     app.state.llm = get_llm() if llm == "auto" else llm
     app.state.ai_limiter = RateLimiter(settings.ai_per_hour, settings.ai_per_day)
+    # The customer chat has its own client (a faster model) and its own, looser limit:
+    # one conversation takes several turns.
+    app.state.chat_llm = get_chat_llm(app.state.llm) if llm == "auto" else None
+    app.state.chat_limiter = RateLimiter(settings.chat_per_hour, settings.chat_per_day)
     app.add_middleware(GZipMiddleware, minimum_size=1000)
     app.include_router(router)
     app.include_router(workflow_router)

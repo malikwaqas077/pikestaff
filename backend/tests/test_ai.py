@@ -36,17 +36,48 @@ def good_payload():
         "swatch_labels": field(True),
         "mock_up": field(None, "low"),
         "shipping": field("uk_courier"),
-        "fabrics": [{"name": "Alder Velvet", "usage": "main", "composition": "", "weight_gsm": 420, "roll_width_cm": 140, "supply": "pike",
-                     "price_per_metre": 14.2, "colourways": ["Ink", "Moss", "Rust"], "confidence": "high", "source": "Alder Velvet"}],
+        "fabrics": [
+            {
+                "name": "Alder Velvet",
+                "usage": "main",
+                "composition": "",
+                "weight_gsm": 420,
+                "roll_width_cm": 140,
+                "supply": "pike",
+                "price_per_metre": 14.2,
+                "colourways": ["Ink", "Moss", "Rust"],
+                "confidence": "high",
+                "source": "Alder Velvet",
+            }
+        ],
         "notes": "Three-piece suite range.",
     }
 
 
 def test_AI_01_schema_uses_live_option_keys(rules):
     schema = intake.build_schema(rules)
-    cover_enum = schema["properties"]["cover"]["properties"]["value"]["anyOf"][0]["enum"]
-    assert set(cover_enum) == {o.key for o in rules.options["cover"]}
+    item = schema["properties"]["fields"]["items"]
+    assert set(item["properties"]["field"]["enum"]) == set(intake.SCALAR_FIELDS)
     assert schema["additionalProperties"] is False and set(schema["required"]) == set(schema["properties"])
+    # The API rejects schemas with more than 16 union-typed parameters or a very large grammar.
+    assert "anyOf" not in str(schema) and "null" not in str(schema)
+
+
+def test_AI_01_flat_field_list_is_normalised_and_validated(rules):
+    raw = {
+        "fields": [
+            {"field": "books", "value": "60", "confidence": "high", "source": "60 books"},
+            {"field": "cover", "value": "bookcloth_wrapped", "confidence": "medium", "source": "bookcloth"},
+            {"field": "eco_build", "value": "true", "confidence": "high", "source": "eco"},
+            {"field": "book_size", "value": "a9", "confidence": "high", "source": "A9"},
+            {"field": "date_required", "value": "next Tuesday", "confidence": "low", "source": "next Tuesday"},
+        ],
+        "fabrics": [],
+        "notes": "",
+    }
+    out = intake.extract_spec("x", rules, FakeLLM(raw), TODAY)
+    assert out["spec"]["books"] == 60 and out["spec"]["cover"] == "bookcloth_wrapped" and out["spec"]["eco_build"] is True
+    assert "book_size" not in out["spec"] and "date_required" not in out["spec"] and len(out["dropped"]) == 2
 
 
 def test_AI_01_extraction_fills_spec_with_confidence(rules):
@@ -209,8 +240,9 @@ def test_synthetic_data_is_labelled_and_deterministic(seeded_db, tmp_path):
 
     other = tmp_path / "again"
     other.mkdir()
-    app = create_app(Settings(db_url=f"sqlite:///{other / 'x.db'}", base_path="", static_dir=None, synthetic_count=200,
-                              ai_per_hour=10, ai_per_day=40, demo=True), llm=None)
+    app = create_app(
+        Settings(db_url=f"sqlite:///{other / 'x.db'}", base_path="", static_dir=None, synthetic_count=200, ai_per_hour=10, ai_per_day=40, demo=True), llm=None
+    )
     with TestClient(app) as c2:
         items2 = c2.get("/api/quotes", params={"limit": 500}).json()["items"]
     assert sorted(Decimal(i["total_ex_vat"]) for i in items2) == totals

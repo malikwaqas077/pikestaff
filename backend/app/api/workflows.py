@@ -152,7 +152,10 @@ def fixes(spec: QuoteSpec, s: SessionDep, cheapest: bool = False) -> Any:
 
 @router.post("/chat")
 def conversation(turn: chat.Turn, s: SessionDep, request: Request) -> Any:
-    llm = request.app.state.llm
-    if llm and len(turn.message) > 18:
-        limit(request)
+    state = request.app.state
+    llm = getattr(state, "chat_llm", None) or state.llm
+    if llm and turn.message.strip():
+        ok, _ = state.chat_limiter.check(request.client.host if request.client else "local")
+        if not ok:
+            llm = None  # over the limit: the guided, scripted chat still works
     return chat.respond(s, turn, llm)

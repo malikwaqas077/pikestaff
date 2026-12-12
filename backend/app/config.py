@@ -23,6 +23,8 @@ class Settings:
     ai_per_hour: int
     ai_per_day: int
     demo: bool
+    chat_per_hour: int = 60
+    chat_per_day: int = 400
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -41,5 +43,7 @@ class Settings:
             synthetic_count=int(os.environ.get("PIKE_SYNTHETIC_COUNT", "200")),
             ai_per_hour=int(os.environ.get("PIKE_AI_PER_HOUR", "10")),
             ai_per_day=int(os.environ.get("PIKE_AI_PER_DAY", "40")),
+            chat_per_hour=int(os.environ.get("PIKE_CHAT_PER_HOUR", "60")),
+            chat_per_day=int(os.environ.get("PIKE_CHAT_PER_DAY", "400")),
             demo=os.environ.get("PIKE_DEMO", "1") == "1",
         )
