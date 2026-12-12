@@ -1,6 +1,6 @@
 import clsx from 'clsx'
-import { X } from 'lucide-react'
-import { type ButtonHTMLAttributes, type ReactNode, useEffect, useId, useRef } from 'react'
+import { ChevronRight, X } from 'lucide-react'
+import { type ButtonHTMLAttributes, type ReactNode, useEffect, useId, useRef, useState } from 'react'
 
 export function Button({
   variant = 'primary',
@@ -179,6 +179,113 @@ export function Spinner({ label = 'Loading' }: { label?: string }) {
 }
 
 export function StatusBadge({ status }: { status: string }) {
-  const tone = { draft: 'neutral', issued: 'info', accepted: 'ok', lost: 'alert', live: 'ok', pending: 'warn', retired: 'neutral', rejected: 'alert' }[status] as any
-  return <Badge tone={tone ?? 'neutral'}>{status}</Badge>
+  const tone = { draft: 'neutral', issued: 'info', accepted: 'ok', lost: 'alert', live: 'ok', pending: 'warn', retired: 'neutral', rejected: 'alert', awaiting_approval: 'warn', approved: 'ok' }[status] as any
+  return <Badge tone={tone ?? 'neutral'}>{status.replace(/_/g, ' ')}</Badge>
+}
+
+/**
+ * A quiet "more details" panel. Fields inside stay mounted (so the form keeps their values and
+ * validation); they are only hidden. `forceOpen` opens it when something inside needs attention.
+ */
+export function Disclosure({ label, summary, forceOpen, defaultOpen = false, children, className }: { label: ReactNode; summary?: ReactNode; forceOpen?: boolean; defaultOpen?: boolean; children: ReactNode; className?: string }) {
+  const [open, setOpen] = useState(defaultOpen || !!forceOpen)
+  const bodyId = useId()
+  useEffect(() => {
+    if (forceOpen) setOpen(true)
+  }, [forceOpen])
+  return (
+    <div className={clsx('rounded-lg border border-linen bg-paper/40', className)}>
+      <button type="button" aria-expanded={open} aria-controls={bodyId} onClick={() => setOpen(!open)} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left hover:bg-linen/50">
+        <ChevronRight size={15} className={clsx('shrink-0 text-ink-soft transition-transform', open && 'rotate-90')} aria-hidden />
+        <span className="shrink-0 text-[13px] font-medium text-ink">{label}</span>
+        {summary && !open && <span className="min-w-0 truncate text-[12.5px] text-ink-soft">{summary}</span>}
+      </button>
+      <div id={bodyId} hidden={!open} className="border-t border-linen px-3 pt-3 pb-3">
+        {children}
+      </div>
+    </div>
+  )
+}
+
+export interface TabDef {
+  key: string
+  label: ReactNode
+  /** Small count shown after the label; tone draws the eye to warnings. */
+  count?: number
+  tone?: 'neutral' | 'warn' | 'alert' | 'ai'
+  content: ReactNode
+}
+
+/** WAI-ARIA tabs. Every panel stays in the DOM (hidden when inactive) so panel state is kept. */
+export function Tabs({ tabs, label, initial }: { tabs: TabDef[]; label: string; initial?: string }) {
+  const [active, setActive] = useState(initial ?? tabs[0]?.key)
+  const base = useId()
+  const refs = useRef<Record<string, HTMLButtonElement | null>>({})
+  const current = tabs.some((t) => t.key === active) ? active : tabs[0]?.key
+  const move = (dir: 1 | -1 | 'home' | 'end') => {
+    const i = tabs.findIndex((t) => t.key === current)
+    const n = dir === 'home' ? 0 : dir === 'end' ? tabs.length - 1 : (i + dir + tabs.length) % tabs.length
+    setActive(tabs[n].key)
+    refs.current[tabs[n].key]?.focus()
+  }
+  return (
+    <section className="rounded-xl border border-thread bg-white shadow-[0_1px_0_rgba(31,42,68,0.04)]">
+      <div
+        role="tablist"
+        aria-label={label}
+        className="flex gap-1 overflow-x-auto border-b border-linen px-2 pt-2"
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowRight') move(1)
+          else if (e.key === 'ArrowLeft') move(-1)
+          else if (e.key === 'Home') move('home')
+          else if (e.key === 'End') move('end')
+          else return
+          e.preventDefault()
+        }}
+      >
+        {tabs.map((t) => {
+          const sel = t.key === current
+          return (
+            <button
+              key={t.key}
+              ref={(el) => {
+                refs.current[t.key] = el
+              }}
+              type="button"
+              role="tab"
+              id={`${base}-tab-${t.key}`}
+              aria-selected={sel}
+              aria-controls={`${base}-panel-${t.key}`}
+              tabIndex={sel ? 0 : -1}
+              onClick={() => setActive(t.key)}
+              className={clsx(
+                '-mb-px flex items-center gap-1.5 border-b-2 px-3 py-2 text-[13px] font-medium whitespace-nowrap',
+                sel ? 'border-clay text-ink' : 'border-transparent text-ink-soft hover:text-ink',
+              )}
+            >
+              {t.label}
+              {t.count !== undefined && t.count > 0 && (
+                <span
+                  className={clsx(
+                    'num rounded-full px-1.5 text-[11px] font-semibold',
+                    (t.tone ?? 'neutral') === 'neutral' && 'bg-linen text-ink-soft',
+                    t.tone === 'warn' && 'bg-warn-soft text-warn',
+                    t.tone === 'alert' && 'bg-alert-soft text-alert',
+                    t.tone === 'ai' && 'bg-[#fdf0d5] text-amber-ai',
+                  )}
+                >
+                  {t.count}
+                </span>
+              )}
+            </button>
+          )
+        })}
+      </div>
+      {tabs.map((t) => (
+        <div key={t.key} role="tabpanel" id={`${base}-panel-${t.key}`} aria-labelledby={`${base}-tab-${t.key}`} hidden={t.key !== current} tabIndex={0} className="p-4 focus-visible:outline-offset-[-2px]">
+          {t.content}
+        </div>
+      ))}
+    </section>
+  )
 }

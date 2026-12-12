@@ -54,6 +54,9 @@ rates:
   - {key: margin_floor, label: "Margin floor", value: "20", unit: "% markup on base cost", category: margin, min: "0", max: "300"}
   - {key: vat_uk, label: "UK VAT", value: "20", unit: "%", category: tax, min: "0", max: "50"}
   - {key: quote_validity, label: "Quote validity", value: "30", unit: "days", category: quote, min: "1", max: "365"}
+  # approval: when a quote needs a manager's sign-off before it can be issued
+  - {key: approval_margin_min_pct, label: "Needs approval if margin is below", value: "25", unit: "% markup on base cost", category: approval, min: "0", max: "300"}
+  - {key: approval_override_max_pct, label: "Needs approval if overrides move the price by more than", value: "10", unit: "% of the engine price", category: approval, min: "0", max: "100"}
   # scheduling
   - {key: lead_time_base, label: "Queue allowance", value: "10", unit: "working days", category: scheduling, min: "0", max: "120"}
   - {key: production_hours_per_day, label: "Production hours per day", value: "22.5", unit: "hours (3 staff x 7.5 h)", category: scheduling, min: "1", max: "500"}

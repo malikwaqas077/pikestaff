@@ -1,17 +1,19 @@
+import { Alternatives } from '../components/Alternatives'
+import { JobActuals } from '../components/Actuals'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { BookOpen, CheckCheck, Copy, FilePlus2, FileText, History as HistoryIcon, RotateCcw, Save, Send, ShieldCheck } from 'lucide-react'
+import { BookOpen, CheckCheck, Copy, FilePlus2, FileText, History as HistoryIcon, RotateCcw, Save, Send, ShieldAlert, ShieldCheck, UserCheck } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ApiError, get, post, put } from '../api/client'
-import type { IntakeField, IntakeResponse, Override, PriceResponse, QuoteFull, QuoteSpec } from '../api/types'
+import type { Origin, ApprovalCheck, IntakeField, IntakeResponse, Override, PriceResponse, QuoteFull, QuoteSpec } from '../api/types'
 import { FlagsPanel, SimilarPanel } from '../components/InsightPanels'
 import { IntakePanel } from '../components/IntakePanel'
 import { OverrideModal, type OverrideTarget } from '../components/OverrideModal'
-import { DerivedStrip, QuoteBreakdown } from '../components/QuoteBreakdown'
+import { PriceTable, QuoteSummary, RulesPanel } from '../components/QuoteBreakdown'
 import { SpecFormFields } from '../components/SpecFormFields'
-import { Badge, Button, ErrorList, Field, inputCls, Modal, Spinner, StatusBadge } from '../components/ui'
+import { Badge, Button, ErrorList, Field, inputCls, Modal, Spinner, StatusBadge, Tabs } from '../components/ui'
 import { dateGB, gbp, signedGbp } from '../lib/format'
 import { useSession } from '../lib/session'
 import { defaultSpec, fromSpec, mergeIntake, type SpecForm, specSchema, toSpec } from '../lib/spec'
@@ -43,11 +45,13 @@ function disallowedFor(spec: Partial<SpecForm>, disallow: { field: string; value
 
 export function Configure() {
   const { id } = useParams()
+  const demoSpec = useLocation().state?.demoSpec as QuoteSpec | undefined
   const nav = useNavigate()
   const qc = useQueryClient()
   const { meta, options, user } = useSession()
   const [overrides, setOverrides] = useState<Override[]>([])
   const [ovTarget, setOvTarget] = useState<OverrideTarget | null>(null)
+  const [origin,setOrigin]=useState<Origin>()
   const [ai, setAi] = useState<Record<string, IntakeField | undefined>>({})
   const [aiFabrics, setAiFabrics] = useState<{ confidence: string; source: string; missing: string[] }[]>([])
   const [touched, setTouched] = useState(false)
@@ -71,17 +75,21 @@ export function Configure() {
     if (id && quote.data) {
       reset(fromSpec(quote.data.spec))
       setOverrides(quote.data.overrides ?? [])
+      setOrigin(undefined)
+      setAiPending(false)
       setAi({})
       setAiFabrics([])
       setTouched(false)
       loadedFor.current = key
     } else if (!id && example.data) {
-      reset(fromSpec(example.data))
+      setOrigin(undefined)
+      setAiPending(false)
+      reset(fromSpec(demoSpec ?? example.data))
       setOverrides([])
       setTouched(false)
       loadedFor.current = key
     }
-  }, [id, quote.data, example.data, reset])
+  }, [id, quote.data, example.data, demoSpec, reset])
 
   const values = useWatch({ control }) as SpecForm
   const parsed = useMemo(() => specSchema.safeParse(values), [values])
@@ -111,13 +119,38 @@ export function Configure() {
   const save = useMutation({
     mutationFn: async (status?: 'draft' | 'issued') => {
       if (!parsed.success) throw new ApiError(422, { errors: ['Fix the highlighted fields first.'] })
-      const body = { spec: toSpec(parsed.data as SpecForm), overrides, status }
+      const body = { origin:id?undefined:origin, spec: toSpec(parsed.data as SpecForm), overrides, status }
       return id ? put<QuoteFull>(`quotes/${id}`, body) : post<QuoteFull>('quotes', body)
     },
     onSuccess: (q) => {
       setSaveErrors([])
       qc.setQueryData(['quote', String(q.id)], q)
       qc.invalidateQueries({ queryKey: ['quotes'] })
+      loadedFor.current = null
+      if (String(q.id) !== id) nav(`/quotes/${q.id}`)
+      else {
+        reset(fromSpec(q.spec))
+        setOverrides(q.overrides)
+        setTouched(false)
+        loadedFor.current = String(q.id)
+      }
+    },
+    onError: (e: any) => setSaveErrors(e instanceof ApiError ? e.errors : [String(e)]),
+  })
+
+  // A flagged quote is saved as a draft, then sent to a manager. It cannot be issued until approved.
+  const sendForApproval = useMutation({
+    mutationFn: async () => {
+      if (!parsed.success) throw new ApiError(422, { errors: ['Fix the highlighted fields first.'] })
+      const body = { origin:id?undefined:origin, spec: toSpec(parsed.data as SpecForm), overrides, status: 'draft' }
+      const saved = id ? await put<QuoteFull>(`quotes/${id}`, body) : await post<QuoteFull>('quotes', body)
+      return post<QuoteFull>(`quotes/${saved.id}/request-approval`, { note: '' })
+    },
+    onSuccess: (q) => {
+      setSaveErrors([])
+      qc.setQueryData(['quote', String(q.id)], q)
+      qc.invalidateQueries({ queryKey: ['quotes'] })
+      qc.invalidateQueries({ queryKey: ['approval-quotes'] })
       loadedFor.current = null
       if (String(q.id) !== id) nav(`/quotes/${q.id}`)
       else {
@@ -155,7 +188,8 @@ export function Configure() {
   })
   const reprice = useQuery({ queryKey: ['reprice', id, quote.data?.updated_at], queryFn: () => get<any>(`quotes/${id}/reprice`), enabled: !!id && repriceOpen })
 
-  const onIntake = (r: IntakeResponse) => {
+  const onIntake = (r: IntakeResponse, source:Origin) => {
+    setOrigin(source)
     const base = defaultSpec(meta?.today ?? new Date().toISOString().slice(0, 10))
     base.customer_name = ''
     reset(mergeIntake(base, r.spec), { keepDefaultValues: true })
@@ -165,13 +199,14 @@ export function Configure() {
     setAiFabrics((r.fields.fabrics as any) ?? [])
     setOverrides([])
     setTouched(true)
-    setAiPending(true)
+    setAiPending(Object.keys(r.spec).length>0)
     trigger()
   }
 
   const loadExample = () => {
     if (!example.data) return
     loadedFor.current = 'example'
+    setOrigin(undefined)
     nav('/')
     reset(fromSpec(example.data))
     setOverrides([])
@@ -181,6 +216,7 @@ export function Configure() {
   }
 
   const newBlank = () => {
+    setOrigin(undefined)
     loadedFor.current = 'blank'
     nav('/')
     reset(defaultSpec(meta?.today ?? new Date().toISOString().slice(0, 10)))
@@ -199,6 +235,8 @@ export function Configure() {
   const q = quote.data
   const readOnly = q ? q.status !== 'draft' && !touched : false
   const pending = live.isFetching && !showStored
+  const check: ApprovalCheck | undefined = data?.approval_check
+  const needsApproval = !!check?.required && !!result?.ok
 
   return (
     <div className="flex flex-col gap-4">
@@ -238,9 +276,11 @@ export function Configure() {
               <a className="inline-flex h-9 items-center gap-1.5 rounded-md border border-thread bg-white px-3 text-sm font-medium hover:bg-linen" href={`api/quotes/${q.id}/pdf?view=internal`} target="_blank" rel="noreferrer">
                 <FileText size={15} /> Internal PDF
               </a>
+              {(['issued','accepted','lost'].includes(q.status) || (q.created_by!=='customer.chat' && (!needsApproval || q.approved))) && (
               <a className="inline-flex h-9 items-center gap-1.5 rounded-md border border-thread bg-white px-3 text-sm font-medium hover:bg-linen" href={`api/quotes/${q.id}/pdf?view=customer`} target="_blank" rel="noreferrer">
                 <FileText size={15} /> Customer PDF
               </a>
+              )}
             </>
           )}
           {(!q || q.status === 'draft' || touched) && (
@@ -248,8 +288,18 @@ export function Configure() {
               <Save size={15} /> Save draft
             </Button>
           )}
-          {(!q || q.status === 'draft') && (
-            <Button onClick={() => save.mutate('issued')} disabled={save.isPending || !parsed.success || !result?.ok || aiPending}>
+          {(!q || q.status === 'draft') &&
+            (needsApproval ? (
+              <Button variant="clay" onClick={() => sendForApproval.mutate()} disabled={sendForApproval.isPending || pending || !parsed.success || aiPending}>
+                <UserCheck size={15} /> Send for approval
+              </Button>
+            ) : (
+              <Button onClick={() => save.mutate('issued')} disabled={save.isPending || pending || !parsed.success || !result?.ok || aiPending}>
+                <Send size={15} /> Issue quote
+              </Button>
+            ))}
+          {q?.status === 'approved' && !touched && (
+            <Button onClick={() => setStatus.mutate({ status: 'issued' })} disabled={setStatus.isPending}>
               <Send size={15} /> Issue quote
             </Button>
           )}
@@ -266,6 +316,11 @@ export function Configure() {
         </div>
       </div>
       <ErrorList errors={saveErrors} />
+      {q?.created_by==='customer.chat' && q.status==='draft' && (
+        <div className="rounded-lg bg-warn-soft p-3 text-sm">Chat draft · Confirm the customer, fabric supply, weight, roll width, finishes and delivery. The draft assumes customer-supplied fabric at 400 gsm and a width of 140 cm.</div>
+      )}
+      {q?.status==='accepted' && <JobActuals key={q.id} id={q.id}/>}
+      <ApprovalBanner q={q} check={check} needsApproval={needsApproval && (!q || q.status === 'draft')} touched={touched} />
 
       {q && (
         <div className="flex flex-wrap items-center gap-3 rounded-lg border border-thread bg-white px-4 py-2 text-[13px]">
@@ -291,6 +346,7 @@ export function Configure() {
         </div>
       )}
 
+      {(id?q?.origin:origin) && <details className="rounded border border-thread bg-white p-3 text-sm"><summary>Original enquiry · {(id?q?.origin:origin)?.source}</summary><pre className="whitespace-pre-wrap">{(id?q?.origin:origin)?.text}</pre></details>}
       {!id && <IntakePanel onResult={onIntake} />}
       {aiPending && (
         <div role="status" className="flex flex-wrap items-center gap-3 rounded-xl border border-amber-ai/40 bg-[#fffaf0] px-4 py-3 text-[13px]">
@@ -305,9 +361,9 @@ export function Configure() {
       )}
 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,560px)]">
-        <form onSubmit={(e) => e.preventDefault()} aria-label="Quote specification" noValidate>
+        <form onSubmit={(e) => e.preventDefault()} aria-label="Quote specification" noValidate className="min-w-0">
           <fieldset disabled={readOnly} className="contents">
-            <SpecFormFields control={control} register={register} errors={formState.errors} options={options} disallowed={disallowed} ai={ai} aiFabrics={aiFabrics} />
+            <SpecFormFields control={control} register={register} errors={formState.errors} options={options} disallowed={disallowed} ai={ai} aiFabrics={aiFabrics} expandAll={readOnly} />
           </fieldset>
           {readOnly && <p className="mt-2 text-[12.5px] text-ink-soft">This quote is {q?.status}. Duplicate it to make changes.</p>}
         </form>
@@ -317,13 +373,9 @@ export function Configure() {
             {result?.ok && result.totals ? `Total ${gbp(result.totals.subtotal_ex_vat)} ex VAT` : result ? 'Quote blocked by a rule' : ''}
           </div>
           {aiPending && <p className="rounded-lg border border-dashed border-amber-ai/50 p-6 text-center text-sm text-ink-soft">Confirm the AI-drafted spec to see a price.</p>}
-          {!aiPending && result?.derived && <DerivedStrip derived={result.derived} />}
           {!parsed.success && !result && <p className="rounded-lg border border-dashed border-thread p-6 text-center text-sm text-ink-soft">Fill the required fields to see a price.</p>}
-          {result && !aiPending && (
-            <div className={pending ? 'opacity-70 transition-opacity' : 'transition-opacity'}>
-              <QuoteBreakdown result={result} overrides={overrides} onOverride={setOvTarget} readOnly={readOnly} />
-            </div>
-          )}
+          {result && !aiPending && <QuoteSummary result={result} pending={pending} />}
+          {result && !aiPending && specJson && !pending && specJson===debounced && <Alternatives key={specJson} spec={JSON.parse(specJson)} blocked={!result.ok} apply={readOnly?undefined:next=>{reset(fromSpec(next),{keepDefaultValues:true});setTouched(true);setOverrides([])}}/>}
           {overrides.length > 0 && (
             <div className="rounded-lg border border-clay/30 bg-[#fbf5ee] px-3 py-2 text-[12.5px]">
               <strong className="text-clay">{overrides.length} override{overrides.length > 1 ? 's' : ''}</strong>
@@ -342,8 +394,30 @@ export function Configure() {
               </ul>
             </div>
           )}
-          {data && <FlagsPanel flags={data.flags} quoteId={q?.id} reviews={q?.flag_reviews} />}
-          {data && <SimilarPanel similar={data.similar} />}
+          {data && result?.ok && !aiPending && (
+            <Tabs
+              label="Quote details"
+              tabs={[
+                { key: 'breakdown', label: 'Breakdown', content: <PriceTable result={result} overrides={overrides} onOverride={setOvTarget} readOnly={readOnly} /> },
+                {
+                  key: 'rules',
+                  label: 'Rules applied',
+                  count: result.rules_applied.length,
+                  tone: result.rules_applied.some((r) => r.severity === 'warning') ? 'warn' : 'neutral',
+                  content: result.rules_applied.length ? (
+                    <div className="flex flex-col gap-2.5">
+                      <p className="text-[12.5px] text-ink-soft">Rules from rule set v{result.rules_version} that changed this price or need your attention.</p>
+                      <RulesPanel result={result} />
+                    </div>
+                  ) : (
+                    <p className="text-[13px] text-ink-soft">No rules fired for this spec.</p>
+                  ),
+                },
+                { key: 'checks', label: 'Checks', count: data.flags.length, tone: 'ai', content: <FlagsPanel bare flags={data.flags} quoteId={q?.id} reviews={q?.flag_reviews} /> },
+                { key: 'similar', label: 'Similar quotes', count: data.similar.length, content: <SimilarPanel bare similar={data.similar} /> },
+              ]}
+            />
+          )}
         </div>
       </div>
 
@@ -425,5 +499,69 @@ export function Configure() {
         )}
       </Modal>
     </div>
+  )
+}
+
+/** Where this quote stands with approval, and why it needs it. */
+function ApprovalBanner({ q, check, needsApproval, touched }: { q: QuoteFull | undefined; check: ApprovalCheck | undefined; needsApproval: boolean; touched: boolean }) {
+  const a = q?.approval ?? {}
+  const reasons = (q?.status === 'awaiting_approval' ? a.reasons : check?.reasons) ?? []
+  const list = reasons.length > 0 && (
+    <ul className="mt-1.5 flex flex-col gap-1">
+      {reasons.map((r) => (
+        <li key={r.code} className="text-[12.5px]">
+          <strong className="font-semibold">{r.title}.</strong> <span className="text-ink-soft">{r.message}</span>
+        </li>
+      ))}
+    </ul>
+  )
+  if (q?.status === 'awaiting_approval')
+    return (
+      <div role="status" className="rounded-xl border border-warn/30 bg-warn-soft px-4 py-3 text-[13px]">
+        <div className="flex flex-wrap items-center gap-2">
+          <ShieldAlert size={16} className="text-warn" aria-hidden />
+          <strong>Waiting for a manager’s approval.</strong>
+          <span className="text-ink-soft">
+            Sent by {a.requested_by}. It cannot be issued until someone other than its author approves it.
+          </span>
+          <Link to={`/approvals/quote/${q.id}`} className="ml-auto text-[12.5px] font-medium text-ink underline">
+            Open in Approvals
+          </Link>
+        </div>
+        {list}
+      </div>
+    )
+  if (q?.status === 'approved' && !touched)
+    return (
+      <div role="status" className="flex flex-wrap items-center gap-2 rounded-xl border border-moss/30 bg-moss-soft px-4 py-3 text-[13px]">
+        <ShieldCheck size={16} className="text-moss" aria-hidden />
+        <strong>Approved by {a.decided_by}.</strong>
+        {a.decision_note && <span>“{a.decision_note}”</span>}
+        <span className="text-ink-soft">It can be issued now. Editing it will need a new approval.</span>
+      </div>
+    )
+  if (q?.status === 'rejected')
+    return (
+      <div role="status" className="rounded-xl border border-alert/30 bg-alert-soft px-4 py-3 text-[13px] text-ink">
+        <strong className="text-alert">Rejected by {a.decided_by}:</strong> “{a.decision_note}”. Duplicate it to start again.
+      </div>
+    )
+  return (
+    <>
+      {a.state === 'sent_back' && q?.status === 'draft' && (
+        <div role="status" className="rounded-xl border border-info/30 bg-info-soft px-4 py-3 text-[13px]">
+          <strong>Sent back by {a.decided_by}:</strong> “{a.decision_note}”
+        </div>
+      )}
+      {needsApproval && (
+        <div role="status" className="rounded-xl border border-warn/30 bg-warn-soft px-4 py-3 text-[13px]">
+          <div className="flex items-center gap-2">
+            <ShieldAlert size={16} className="text-warn" aria-hidden />
+            <strong>This quote needs a manager’s approval before it can be issued.</strong>
+          </div>
+          {list}
+        </div>
+      )}
+    </>
   )
 }

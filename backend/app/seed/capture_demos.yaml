@@ -1,0 +1,106 @@
+# Two SYNTHETIC specialist conversations for the knowledge-capture demo (Task 2).
+# The people and the know-how are invented for the prototype. Nothing here is Pike data.
+#
+# `segments` is the transcript, with the start time of each spoken line in seconds.
+# `replay` is the answer a model would give for this transcript. It is used only when
+# no AI key is set, and it goes through exactly the same checks as a live model's
+# answer: each source must be an exact quote, and each rule must validate against
+# the live options and rates. One proposal per demo deliberately fails those checks,
+# so the demo shows what a rejected suggestion looks like.
+- key: sampling-room
+  title: "Sampling room: heavy fabrics"
+  speaker: "Margaret, sampling supervisor (synthetic)"
+  segments:
+    - {start: 0, text: "Right, this is mostly about the heavy cloths, the chenilles and the boucles."}
+    - {start: 7, text: "When a fabric is over 600 gsm the pinking shears just chew it, so it has to be overlocked instead."}
+    - {start: 19, text: "And anything that heavy on a stitched binding pulls the pages out of line, so I would never send that out."}
+    - {start: 31, text: "Metallic yarns take about twice as long to cut, so we charge extra handling for every metallic swatch."}
+    - {start: 44, text: "That's about it for the weights."}
+  replay:
+    - source: "When a fabric is over 600 gsm the pinking shears just chew it, so it has to be overlocked instead."
+      rule:
+        name: Very heavy fabric should not be pinked
+        type: warning
+        condition:
+          and:
+            - {">": [{"var": "derived.max_gsm"}, 600]}
+            - {"==": [{"var": "spec.edge_finish"}, "pinked"]}
+        effect: {action: warn}
+        message: "A fabric is over 600 gsm. Pinked edges fray on heavy cloth, so check with the sampling room and consider overlocked edges."
+    - source: "And anything that heavy on a stitched binding pulls the pages out of line, so I would never send that out."
+      rule:
+        name: Very heavy fabric on a stitched binding
+        type: warning
+        condition:
+          and:
+            - {">": [{"var": "derived.max_gsm"}, 600]}
+            - {"==": [{"var": "spec.binding"}, "stitched"]}
+        effect: {action: warn}
+        message: "A fabric is over 600 gsm on a stitched binding. The pages can pull out of line, so confirm the binding with the sampling room."
+    - source: "Metallic yarns take about twice as long to cut, so we charge extra handling for every metallic swatch."
+      rule:
+        name: Metallic yarn handling
+        type: derivation
+        condition: {"var": "option.fabric.metallic"}
+        effect:
+          action: add_line
+          category: labour
+          description: "Metallic yarn handling"
+          quantity: {"var": "derived.total_swatches"}
+          unit: swatch
+          rate: metallic_handling_per_swatch
+        message: "Metallic yarns need extra cutting time"
+
+- key: planning-call
+  title: "Production planner: rush jobs"
+  speaker: "Dev, production planner (synthetic)"
+  segments:
+    - {start: 0, text: "Quick one on scheduling before I forget."}
+    - {start: 5, text: "If a rush job is also more than 300 books, I need to know before it's quoted, because it means a weekend shift."}
+    - {start: 18, text: "Ring binders going abroad should go by pallet, not courier, or the rings get crushed."}
+    - {start: 29, text: "Bound edge on a 200 by 300 swatch we can't do at all on the current machine."}
+    - {start: 39, text: "And for anything over 2,000 books we'd want a second machine, which we don't have a rate for yet."}
+  replay:
+    - source: "If a rush job is also more than 300 books, I need to know before it's quoted, because it means a weekend shift."
+      rule:
+        name: Large rush job needs planning sign-off
+        type: warning
+        condition:
+          and:
+            - {">": [{"var": "derived.shortfall_days"}, 0]}
+            - {">": [{"var": "spec.books"}, 300]}
+        effect: {action: warn}
+        message: "Rush job over 300 books. Tell production planning before quoting, as it may need a weekend shift."
+    - source: "Ring binders going abroad should go by pallet, not courier, or the rings get crushed."
+      rule:
+        name: Export ring binders by pallet
+        type: warning
+        condition:
+          and:
+            - {"==": [{"var": "spec.book_type"}, "ring_binder"]}
+            - {"in": [{"var": "spec.shipping"}, ["eu_courier", "rest_of_world"]]}
+        effect: {action: warn}
+        message: "Ring binders sent abroad by courier can arrive with crushed rings. Check pallet shipping with the customer."
+    - source: "Bound edge on a 200 by 300 swatch we can't do at all on the current machine."
+      rule:
+        name: Bound edge not possible on 200 x 300 swatches
+        type: constraint
+        condition:
+          and:
+            - {"==": [{"var": "spec.edge_finish"}, "bound_edge"]}
+            - {"==": [{"var": "spec.swatch_size"}, "200x300"]}
+        effect: {action: block}
+        message: "The current machine can't bind the edge of a 200 x 300 mm swatch. Choose another edge finish or swatch size."
+    - source: "And for anything over 2,000 books we'd want a second machine, which we don't have a rate for yet."
+      rule:
+        name: Second machine for very large runs
+        type: derivation
+        condition: {">": [{"var": "spec.books"}, 2000]}
+        effect:
+          action: add_line
+          category: machine
+          description: "Second machine set-up"
+          quantity: 1
+          unit: job
+          rate: second_machine_setup
+        message: "Runs over 2,000 books use a second machine"

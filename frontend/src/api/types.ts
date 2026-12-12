@@ -153,16 +153,44 @@ export interface Similar {
   date: string
 }
 
+export interface ApprovalReason {
+  code: string
+  kind: 'check' | 'threshold'
+  title: string
+  message: string
+}
+
+export interface ApprovalCheck {
+  required: boolean
+  reasons: ApprovalReason[]
+}
+
+export interface ApprovalRecord {
+  state?: 'pending' | 'approved' | 'rejected' | 'sent_back' | 'voided'
+  reasons?: ApprovalReason[]
+  requested_by?: string
+  requested_at?: string
+  request_note?: string
+  decided_by?: string
+  decided_at?: string
+  decision_note?: string
+  history?: { state: string; by: string; at: string; note: string }[]
+}
+
 export interface PriceResponse {
   result: QuoteResult
   flags: Flag[]
   similar: Similar[]
+  approval_check: ApprovalCheck
 }
+
+export type QuoteStatus = 'draft' | 'awaiting_approval' | 'approved' | 'issued' | 'rejected' | 'accepted' | 'lost'
+export const QUOTE_STATUSES: QuoteStatus[] = ['draft', 'awaiting_approval', 'approved', 'issued', 'rejected', 'accepted', 'lost']
 
 export interface QuoteSummary {
   id: number
   number: string
-  status: 'draft' | 'issued' | 'accepted' | 'lost'
+  status: QuoteStatus
   customer: string
   as_of: string
   books: number
@@ -183,9 +211,12 @@ export interface QuoteSummary {
 }
 
 export interface QuoteFull extends QuoteSummary, PriceResponse {
+  origin?: Origin
   spec: QuoteSpec
   overrides: Override[]
   flag_reviews: Record<string, { status: string; note: string; user: string; at: string }>
+  approval: ApprovalRecord
+  approved: boolean
 }
 
 export interface Option {
@@ -407,3 +438,4 @@ export interface OverrideRow {
   synthetic: boolean
   created_at: string
 }
+export type Origin = { source: string; text: string; id?: number }

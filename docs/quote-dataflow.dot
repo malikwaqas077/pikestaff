@@ -1,0 +1,23 @@
+// Source for quote-dataflow.png: one quote, end to end.
+digraph Flow {
+  graph [rankdir=LR, fontname="Helvetica", fontsize=13, bgcolor="#faf7f2", pad=0.4, nodesep=0.3, ranksep=0.35,
+         label=<<b>Data flow for one quote</b>>, labelloc=t];
+  node [shape=box, style="rounded,filled", fillcolor=white, color="#1f2a44", fontname="Helvetica", fontsize=10.5];
+  edge [fontname="Helvetica", fontsize=9, color="#3b4766"];
+  email [label="Customer email\n(optional)", shape=note, fillcolor="#fdf0d5"];
+  ai [label="AI intake\ndraft spec +\nconfidence + source", fillcolor="#fffaf0"];
+  form [label="Designer checks\nthe form\n(Confirm spec)"];
+  api [label="POST /api/price\n(Pydantic validation)"];
+  load [label="Load LIVE\nrule set vN +\nrate set vM"];
+  eng [label="Engine (pure):\nderive · rules · costs\n· margin · shipping · VAT"];
+  res [label="Result: lines with\nsource rate/rule + version,\nrules applied, lead time"];
+  ins [label="Flags (z-score)\n+ 3 similar quotes"];
+  ui [label="Breakdown, chart,\nrules panel, flags"];
+  ov [label="Override\n(reason required)"];
+  save [label="Save: spec + vN/vM\n+ as_of + overrides\n+ full result"];
+  re [label="Reopen later:\nrecompute with vN/vM\n→ identical total", fillcolor="#e5ecdc"];
+  email -> ai -> form -> api -> load -> eng -> res -> ins -> ui;
+  ui -> ov [style=dashed];
+  ov -> api [style=dashed, label="re-price with the override"];
+  ui -> save -> re;
+}

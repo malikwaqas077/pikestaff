@@ -7,11 +7,12 @@ Safety by construction:
   fields are enums built from the live rule set.
 * The output is validated again here: unknown values are dropped, never guessed.
 * Nothing is priced until the designer clicks "Confirm spec".
-* The email text is not stored (NFR-12).
+* The original is attached separately when staff save a quote.
 """
 
 from __future__ import annotations
 
+import re
 from datetime import date, timedelta
 from decimal import Decimal, InvalidOperation
 from typing import Any
@@ -51,7 +52,7 @@ Rules:
 - source: the shortest exact quote from the enquiry that supports the value ("" when value is null).
 - Dates: convert relative dates using today's date given below. Output YYYY-MM-DD.
 - Fabrics: one entry per fabric quality. List colourway names exactly as written. If only a count of colours is given, use "Colour 1", "Colour 2", ... and set confidence to "medium".
-- Prices are never your job: do not output any price except a fabric's price per metre if the customer states one.
+- Never output prices. Staff verify any customer-supplied material costs.
 """
 
 
@@ -86,12 +87,11 @@ def build_schema(rules: RuleSet) -> dict[str, Any]:
             "weight_gsm": {"anyOf": [{"type": "integer"}, {"type": "null"}]},
             "roll_width_cm": {"anyOf": [{"type": "integer"}, {"type": "null"}]},
             "supply": {"anyOf": [{"type": "string", "enum": ["pike", "customer"]}, {"type": "null"}]},
-            "price_per_metre": {"anyOf": [{"type": "number"}, {"type": "null"}]},
             "colourways": {"type": "array", "items": {"type": "string"}},
             "confidence": {"type": "string", "enum": CONF},
             "source": {"type": "string"},
         },
-        "required": ["name", "usage", "composition", "weight_gsm", "roll_width_cm", "supply", "price_per_metre", "colourways", "confidence", "source"],
+        "required": ["name", "usage", "composition", "weight_gsm", "roll_width_cm", "supply", "colourways", "confidence", "source"],
         "additionalProperties": False,
     }
     props["fabrics"] = {"type": "array", "items": fabric}
@@ -148,8 +148,13 @@ def validate_extraction(raw: dict[str, Any], rules: RuleSet, today: date) -> dic
         fields[name] = {"value": v, "confidence": conf, "source": src}
 
     fabrics: list[dict[str, Any]] = []
-    for i, f in enumerate(raw.get("fabrics") or [], start=1):
-        if not isinstance(f, dict):
+    raw_fabrics=raw.get("fabrics",[])
+    if not isinstance(raw_fabrics,list) or len(raw_fabrics)>20:
+        dropped.append("Expected at most 20 fabric entries")
+        raw_fabrics=[]
+    for i, f in enumerate(raw_fabrics, start=1):
+        if not isinstance(f, dict) or not isinstance(f.get("colourways"),list) or not all(isinstance(c,str) for c in f["colourways"]):
+            dropped.append(f"Fabric {i} needs a list of colourway names")
             continue
         colourways = [str(c).strip()[:60] for c in (f.get("colourways") or []) if str(c).strip()][:200]
         name = str(f.get("name") or "").strip()[:120] or f"Fabric {i}"
@@ -159,7 +164,10 @@ def validate_extraction(raw: dict[str, Any], rules: RuleSet, today: date) -> dic
         fab: dict[str, Any] = {"name": name, "colourways": colourways, "composition": str(f.get("composition") or "")[:120]}
         missing = []
         usage = f.get("usage")
-        fab["usage"] = usage if _valid_option(rules, "usage", usage) else "other"
+        if usage is not None and not _valid_option(rules,"usage",usage):
+            dropped.append(f"Unknown fabric usage for {name}")
+            continue
+        fab["usage"] = usage or "other"
         w = f.get("weight_gsm")
         if isinstance(w, int) and 50 <= w <= 2000:
             fab["weight_gsm"] = w
@@ -171,7 +179,12 @@ def validate_extraction(raw: dict[str, Any], rules: RuleSet, today: date) -> dic
         else:
             missing.append("roll width (cm)")
         sup = f.get("supply")
-        fab["supply"] = sup if sup in ("pike", "customer") else "pike"
+        if sup is not None and sup not in ("pike","customer"):
+            dropped.append(f"Unknown fabric supply for {name}")
+            continue
+        fab["supply"] = sup or "pike"
+        if not sup:
+            missing.append("fabric supplier")
         p = f.get("price_per_metre")
         if p is not None:
             try:
@@ -217,6 +230,8 @@ def extract_spec(text: str, rules: RuleSet, llm: LLMClient | None, today: date |
         raw = llm.complete_json(SYSTEM, user, build_schema(rules))
     except LLMUnavailable as exc:
         return {"available": False, "message": f"AI intake unavailable ({exc}), please fill the form."}
+    if not isinstance(raw,dict):
+        return {"available":False,"message":"Invalid AI output. Please check the enquiry manually."}
     out = validate_extraction(raw, rules, today)
     out["available"] = True
     out["model"] = llm.name
@@ -243,3 +258,26 @@ def explain_suggestion(llm: LLMClient | None) -> Any:
         return text
 
     return run
+
+def verify_material_prices(text: str, out: dict[str,Any]) -> None:
+    """Take an explicit per-metre cost only from the named fabric's source line."""
+    for i,f in enumerate(out.get("spec",{}).get("fabrics",[])):
+        old=f.pop("price_per_metre",None)
+        if f["supply"]!="pike":
+            continue
+        label=f["name"]+": price per metre"
+        missing=out["fields"]["fabrics"][i]["missing"]
+        matches=[value for line in text.splitlines() if f["name"].casefold() in line.casefold()
+                 for value in re.findall(r"(?:£|GBP\s*)([0-9]{1,4}(?:\.[0-9]{1,4})?)\s*(?:/|per\s*)m(?:etre)?\b",line,re.I)]
+        if len(matches)==1 and Decimal(matches[0])<=1000:
+            f["price_per_metre"]=matches[0]
+            if label in out["ask_customer"]:
+                out["ask_customer"].remove(label)
+            if "price per metre" in missing:
+                missing.remove("price per metre")
+        else:
+            if old is not None:
+                out["dropped"].append(f["name"]+" unverified fabric price")
+            if label not in out["ask_customer"]:
+                out["ask_customer"].append(label)
+                missing.append("price per metre")

@@ -1,0 +1,21 @@
+# Stored transcript of the bundled SYNTHETIC phone call (synthetic-call.wav), a
+# text-to-speech reading of the 'Clear enquiry' sample. Not a real customer.
+# Start times are approximate. Used when the call is uploaded with no live
+# transcription configured, so the phone-intake demo works offline.
+sha256: af2ad191cce24312f600740c508bbe15df9b9fdbd2881eea36f05e9f610d559d
+segments:
+- start: 0
+  text: 'Subject: Sample books for our AW27 upholstery range'
+- start: 4.5
+  text: Hi Pike team,
+- start: 5.7
+  text: We're launching a three-piece suite (sofa and two armchairs) and need 60 A4 swatch books for our showrooms by 26 January 2027, delivered by UK courier to NR1 3QB. Our reference is HH-AW27-01.
+- start: 22.6
+  text: 'Fabrics (all supplied by you, please):'
+- start: 25.9
+  text: '- Alder Velvet, main fabric, 420 gsm, 140 cm roll, £14.20/m. Colours: Ink, Moss, Rust, Oat, Slate, Clay, Fern, Dove - Wren Boucle, contrast, 540 gsm, 137 cm, £21.50/m. Colours: Chalk, Pebble, Charcoal,
+    Sand, Ochre, Sage - Marsh Weave cotton for cushions, 260 gsm, 150 cm, £9.80/m. Colours: Natural, Indigo, Terracotta, Olive, Blush, Mustard'
+- start: 56.0
+  text: 100 x 100 mm swatches with pinked edges, bookcloth covers with our logo foil blocked, screw post binding, and printed labels on each swatch please.
+- start: 69.0
+  text: Thanks, Priya Shah, Harbour & Hale Furniture (synthetic)

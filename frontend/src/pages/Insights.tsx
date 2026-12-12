@@ -1,3 +1,4 @@
+import { Comparison } from '../components/Actuals'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Lightbulb, RefreshCw, Sparkles, Table2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
@@ -117,6 +118,7 @@ export function Insights() {
         <Stat label="Overridden" value={`${stats.overrideRate}%`} sub="of quotes" />
       </div>
 
+      <Comparison />
       <Card
         title={
           <span className="flex items-center gap-2">

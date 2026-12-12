@@ -20,7 +20,9 @@ from . import audit, knowledge
 
 log = logging.getLogger("pike.pricing")
 
-STATUSES = ("draft", "issued", "accepted", "lost")
+STATUSES = ("draft", "awaiting_approval", "approved", "issued", "rejected", "accepted", "lost")
+# Statuses set only by the approval actions (request / approve / reject / send back), never directly.
+APPROVAL_STATUSES = ("awaiting_approval", "approved", "rejected")
 
 
 class QuoteError(ValueError):
@@ -175,18 +177,23 @@ def save_quote(
         q = s.get(Quote, quote_id)
         if q is None:
             raise QuoteError("quote not found")
+        if q.status in ("issued","accepted","lost"):
+            raise QuoteError("Duplicate an issued quote before editing it.")
         before = {"total": str(Decimal(q.total_pence) / 100), "rules": q.rules_version, "rates": q.rates_version}
         old_overrides = list(q.overrides or [])
         _apply_result(q, spec, result, overrides)
+        from . import approval  # local import: approval -> insights -> quotes
+
+        approval.void_if_changed(s, q, user, role)
+        s.flush()
         if status:
             set_status(s, q, status, user, role)
-        s.flush()
         _record_overrides(s, q, spec, result, overrides, old_overrides, user, role, rules, rates, synthetic)
         if not synthetic:
             audit.log(s, user, role, "quote_saved", "quote", q.number, before,
                       {"total": str(Decimal(q.total_pence) / 100), "rules": q.rules_version, "rates": q.rates_version})
         return q
-    q = Quote(number=_next_number(s, as_of.year), status=status or "draft", created_by=user, synthetic=synthetic)
+    q = Quote(number=_next_number(s, as_of.year), status="draft", created_by=user, synthetic=synthetic)
     if created_at is not None:
         q.created_at = created_at
         q.updated_at = created_at
@@ -197,18 +204,35 @@ def save_quote(
     if not synthetic:
         audit.log(s, user, role, "quote_created", "quote", q.number, None,
                   {"total": str(Decimal(q.total_pence) / 100), "rules": q.rules_version, "rates": q.rates_version})
+    if status and status != "draft":
+        set_status(s, q, status, user, role)  # goes through the same approval check as a saved quote
     return q
 
 
 def set_status(s: Session, q: Quote, status: str, user: str, role: str, lost_reason: str = "") -> Quote:
     if status not in STATUSES:
         raise QuoteError(f"status must be one of {', '.join(STATUSES)}")
+    if status in APPROVAL_STATUSES:
+        raise QuoteError("use Send for approval, Approve, Reject or Send back to change the approval status")
     if status == "lost" and not lost_reason.strip() and not q.lost_reason:
         raise QuoteError("a lost quote needs a reason")
     if status in ("issued", "accepted") and not q.ok:
         raise QuoteError("a blocked quote cannot be issued")
     if status == q.status:
         return q
+    if q.status in ("issued","accepted","lost") and status=="draft":
+        raise QuoteError("Duplicate an issued quote to start a new draft.")
+    if status in ("accepted","lost") and q.status != "issued":
+        raise QuoteError("only an issued quote can be accepted or lost")
+    if status == "issued":
+        from . import approval
+
+        if q.status in ("awaiting_approval", "rejected"):
+            raise QuoteError(f"a quote that is {q.status.replace('_', ' ')} cannot be issued")
+        try:
+            approval.check_can_issue(s, q)
+        except approval.ApprovalError as exc:
+            raise QuoteError(str(exc)) from exc
     before = q.status
     q.status = status
     if status == "lost":

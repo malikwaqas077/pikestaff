@@ -8,7 +8,7 @@ import { dateGB, gbp } from '../lib/format'
 import { Badge, Button, Card, Modal, StatusBadge } from './ui'
 
 /** AI-02: unusual order flags. Advisory only: they never block a quote. */
-export function FlagsPanel({ flags, quoteId, reviews }: { flags: Flag[]; quoteId?: number; reviews?: Record<string, { status: string; note: string; user: string }> }) {
+export function FlagsPanel({ flags, quoteId, reviews, bare }: { flags: Flag[]; quoteId?: number; reviews?: Record<string, { status: string; note: string; user: string }>; bare?: boolean }) {
   const qc = useQueryClient()
   const [checking, setChecking] = useState<Flag | null>(null)
   const [note, setNote] = useState('')
@@ -20,9 +20,10 @@ export function FlagsPanel({ flags, quoteId, reviews }: { flags: Flag[]; quoteId
       qc.invalidateQueries({ queryKey: ['quote', String(quoteId)] })
     },
   })
-  if (!flags.length) return null
+  if (!flags.length) return bare ? <p className="text-[13px] text-ink-soft">Nothing unusual about this order compared with past quotes.</p> : null
+  const Wrap = bare ? BareWrap : Card
   return (
-    <Card title={<span className="flex items-center gap-2">Worth a second look <Badge tone="ai">AI check</Badge></span>}>
+    <Wrap title={<span className="flex items-center gap-2">Worth a second look <Badge tone="ai">AI check</Badge></span>}>
       <ul className="flex flex-col gap-2">
         {flags.map((f) => {
           const rv = reviews?.[f.code]
@@ -73,15 +74,26 @@ export function FlagsPanel({ flags, quoteId, reviews }: { flags: Flag[]; quoteId
           </div>
         </form>
       </Modal>
-    </Card>
+    </Wrap>
+  )
+}
+
+/** Panel content without the card chrome, for use inside a tab. The title becomes a small heading. */
+function BareWrap({ title, children }: { title?: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <div>
+      {title && <h2 className="mb-2.5 font-serif text-[15px] font-semibold">{title}</h2>}
+      {children}
+    </div>
   )
 }
 
 /** AI-04: the three most similar past quotes. */
-export function SimilarPanel({ similar }: { similar: Similar[] }) {
-  if (!similar.length) return null
+export function SimilarPanel({ similar, bare }: { similar: Similar[]; bare?: boolean }) {
+  if (!similar.length) return bare ? <p className="text-[13px] text-ink-soft">No similar past quotes yet.</p> : null
+  const Wrap = bare ? BareWrap : Card
   return (
-    <Card title={<span className="flex items-center gap-2">Similar past quotes <Sparkles size={14} className="text-amber-ai" aria-hidden /></span>}>
+    <Wrap title={<span className="flex items-center gap-2">Similar past quotes <Sparkles size={14} className="text-amber-ai" aria-hidden /></span>}>
       <ul className="flex flex-col divide-y divide-linen">
         {similar.map((s) => (
           <li key={s.id} className="py-2 first:pt-0 last:pb-0">
@@ -106,6 +118,6 @@ export function SimilarPanel({ similar }: { similar: Similar[] }) {
           </li>
         ))}
       </ul>
-    </Card>
+    </Wrap>
   )
 }

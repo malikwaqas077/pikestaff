@@ -18,9 +18,11 @@ from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from .api.routes import router
+from .api.workflows import router as workflow_router
 from .config import Settings
 from .db import Database
-from .services import synthetic
+from .services import actuals, synthetic
+from .services.capture import SpeechService
 from .services.llm import LLMClient, RateLimiter, get_llm
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
@@ -37,6 +39,7 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None | str = "
         if seed:
             with db.session() as s:
                 made = synthetic.bootstrap(s, settings.synthetic_count)
+                actuals.seed(s)
                 if made["synthetic"]:
                     log.info("seeded %s golden and %s synthetic quotes", made["golden"], made["synthetic"])
         yield
@@ -58,6 +61,8 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None | str = "
     app.state.ai_limiter = RateLimiter(settings.ai_per_hour, settings.ai_per_day)
     app.add_middleware(GZipMiddleware, minimum_size=1000)
     app.include_router(router)
+    app.include_router(workflow_router)
+    app.state.speech = SpeechService()
 
     @app.exception_handler(ValueError)
     async def _value_error(_: Request, exc: ValueError) -> JSONResponse:
@@ -74,7 +79,7 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None | str = "
             candidate = (static / path).resolve()
             if path and candidate.is_file() and Path(static).resolve() in candidate.parents:
                 return FileResponse(candidate)
-            return FileResponse(static / "index.html")
+            return FileResponse(static / "index.html", headers={"Cache-Control": "no-cache"})
 
     if settings.base_path:
         outer = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)  # mounted apps get no lifespan of their own

@@ -3,7 +3,7 @@ import { Star } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { get } from '../api/client'
-import type { QuoteSummary } from '../api/types'
+import { QUOTE_STATUSES, type QuoteSummary } from '../api/types'
 import { Badge, Button, Card, Empty, Spinner, StatusBadge } from '../components/ui'
 import { dateGB, gbp, humanise } from '../lib/format'
 
@@ -47,7 +47,7 @@ export function Quotes() {
           Status
           <select value={status} onChange={(e) => reset(() => setStatus(e.target.value))} className="h-8 rounded-md border border-thread px-2 text-[13px] text-ink">
             <option value="">Any</option>
-            {['draft', 'issued', 'accepted', 'lost'].map((s) => (
+            {QUOTE_STATUSES.map((s) => (
               <option key={s} value={s}>
                 {humanise(s)}
               </option>

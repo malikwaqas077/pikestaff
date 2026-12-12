@@ -144,7 +144,7 @@ class RuleSet(BaseModel):
 
 
 RateCategory = Literal[
-    "material", "labour", "machine", "setup", "adjustment", "constraint", "margin", "tax", "quote", "scheduling", "shipping"
+    "material", "labour", "machine", "setup", "adjustment", "constraint", "margin", "tax", "quote", "scheduling", "shipping", "approval"
 ]
 
 

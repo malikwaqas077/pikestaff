@@ -122,7 +122,7 @@ for (const [name, path] of [
 
 test('AI-01: email intake drafts the spec, designer confirms, then it prices', async ({ page }) => {
   await page.goto('./#/')
-  await page.getByRole('button', { name: /Start from a customer email/ }).click()
+  await page.getByRole('button', { name: /Start from an enquiry/ }).click()
   await page.getByRole('button', { name: 'Clear enquiry' }).click()
   await page.getByRole('button', { name: 'Draft the spec' }).click()
   await expect(page.getByText('Check the AI draft before pricing.')).toBeVisible()
@@ -132,4 +132,39 @@ test('AI-01: email intake drafts the spec, designer confirms, then it prices', a
   await page.getByRole('button', { name: 'Confirm spec' }).click()
   await expect(page.getByTestId('total-ex-vat')).toContainText('£')
   await expect(page.getByTestId('derived')).toContainText('20')
+})
+
+test('A second reviewer can approve a waiting synthetic quote', async ({ page }) => {
+  await page.goto('./#/approvals')
+  await page.locator('a[href*="/approvals/quote/"]').first().click()
+  const approve = page.getByRole('button', { name: 'Approve', exact: true })
+  await expect(approve).toBeDisabled()
+  await asUser(page, 'jo.approver')
+  await approve.click()
+  await expect(page.getByText('approved', { exact: true }).first()).toBeVisible()
+  await page.reload()
+  await expect(approve).toHaveCount(0)
+  await expect(page.getByText('approved', { exact: true }).first()).toBeVisible()
+})
+
+for (const [path, heading] of [['chat', 'Sample book request'], ['contact', 'Sample books']]) {
+  test(`Direct customer link opens ${path}`, async ({page}) => {
+    await page.goto('./' + path)
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(heading)
+    await expect(page.locator('textarea')).toBeVisible()
+  })
+}
+
+test('Knowledge capture: a synthetic transcript becomes draft rules linked to timestamps', async ({ page }) => {
+  await page.goto('./#/capture')
+  await asUser(page, 'alex.admin')
+  await page.getByRole('button', { name: 'Production planner: rush jobs' }).click()
+  await expect(page.getByRole('list', { name: 'Timestamped transcript' })).toContainText('0:18')
+  await page.getByRole('button', { name: 'Propose rules' }).click()
+  await expect(page.getByText('at 0:05')).toBeVisible()
+  await expect(page.getByRole('alert').first()).toContainText('Needs a new option or rate')
+  for (const b of await page.getByRole('button', { name: 'Reject' }).all()) await b.click()
+  await page.getByRole('button', { name: 'Accept' }).first().click()
+  await page.getByRole('button', { name: /Save decisions/ }).click()
+  await expect(page).toHaveURL(/approvals\/rules\/\d+/)
 })

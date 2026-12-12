@@ -1,0 +1,392 @@
+[
+ [
+  "CFG-01",
+  "Designer enters customer, date required, book count and all book options from the input table",
+  "M",
+  "All fields present, labelled in Pike terms, with sensible defaults"
+ ],
+ [
+  "CFG-02",
+  "Designer adds, edits and removes fabric lines, each with one or more named colourways",
+  "M",
+  "At least one line required; colourway count updates live"
+ ],
+ [
+  "CFG-03",
+  "Form options come from the live rule set, not hard-coded lists",
+  "M",
+  "Adding an option in the admin screen makes it appear on the form without a code change"
+ ],
+ [
+  "CFG-04",
+  "Invalid combinations are blocked with a plain-English reason (e.g. Eco build disables PVC-coated cover and glue binding)",
+  "M",
+  "Error names the rule ID and explains the fix"
+ ],
+ [
+  "CFG-05",
+  "Derived quantities (distinct swatches, pages, volumes, fabric metres) update live as the designer types",
+  "M",
+  "Updates within 300 ms of a change"
+ ],
+ [
+  "CFG-06",
+  "\"Load example\" button fills the three-piece suite scenario",
+  "M",
+  "One click produces a valid spec ready to price"
+ ],
+ [
+  "CFG-07",
+  "Spec can be saved as a draft and reopened",
+  "S",
+  "Draft survives a page reload"
+ ],
+ [
+  "CFG-08",
+  "Spec can be duplicated to start a similar quote",
+  "C",
+  "Copy opens as a new draft"
+ ],
+ [
+  "PRC-01",
+  "Engine is a pure function: (spec, rule set, rate set) to quote result. No database or UI calls inside",
+  "M",
+  "Same inputs always give the same output; unit-testable with no server"
+ ],
+ [
+  "PRC-02",
+  "Material cost: Pike-sourced fabric by metres needed plus wastage; customer-supplied fabric at zero material cost but with a handling charge; board, bookcloth, binding hardware, labels and print per book",
+  "M",
+  "Each material appears as its own line with quantity, unit and rate"
+ ],
+ [
+  "PRC-03",
+  "Labour and machine cost per production stage (see stages list in the data section), each as worker minutes and machine minutes times hourly rates",
+  "M",
+  "Each stage shows minutes and cost separately for worker and machine"
+ ],
+ [
+  "PRC-04",
+  "Setup cost per job (cutting dies, print plates, machine setup) spread across the run",
+  "M",
+  "Setup shown once, plus the per-book share"
+ ],
+ [
+  "PRC-05",
+  "Complexity factor from rules (e.g. number of distinct swatches, edge finish, mixed fabric weights, multiple volumes) applied to labour time",
+  "M",
+  "Factor and the rules that set it are shown"
+ ],
+ [
+  "PRC-06",
+  "Volume breaks reduce the per-book labour rate above set quantities",
+  "M",
+  "Break band used is shown"
+ ],
+ [
+  "PRC-07",
+  "Rush surcharge when date required is shorter than the calculated lead time; quote still produced with a warning",
+  "M",
+  "Surcharge % and the lead-time comparison are shown"
+ ],
+ [
+  "PRC-08",
+  "Margin added to the base cost from the rate set, with a minimum margin floor",
+  "M",
+  "Margin % shown; overrides below the floor need a reason and are flagged"
+ ],
+ [
+  "PRC-09",
+  "Shipping cost from shipping band, weight and number of parcels or pallets",
+  "M",
+  "Weight estimate and band shown"
+ ],
+ [
+  "PRC-10",
+  "VAT shown separately (20% UK, 0% for export)",
+  "S",
+  "Totals ex VAT and inc VAT"
+ ],
+ [
+  "PRC-11",
+  "All money handled as integer pence or Decimal, never floats; rounding rule documented",
+  "M",
+  "Tests prove no rounding drift"
+ ],
+ [
+  "RUL-01",
+  "Max distinct swatches per book (brief's example). If exceeded, split into volumes and add the extra binding and cover cost",
+  "M",
+  "Message: \"Max 40 distinct swatches per book (rule R-001 v3), so this set needs 2 volumes\""
+ ],
+ [
+  "RUL-02",
+  "Max pages per book by binding type",
+  "M",
+  "Blocks or splits with a reason"
+ ],
+ [
+  "RUL-03",
+  "Swatch size must fit the book size with margins",
+  "M",
+  "Invalid sizes blocked with reason"
+ ],
+ [
+  "RUL-04",
+  "Minimum order quantity per book type",
+  "M",
+  "Warning below MOQ; small-run surcharge applied"
+ ],
+ [
+  "RUL-05",
+  "Lead-time feasibility: warn when date required is too tight, block when it's in the past",
+  "M",
+  "Warning shows required vs available working days"
+ ],
+ [
+  "RUL-06",
+  "Eco build restricts materials (no PVC, no glue) and adjusts labour (stitching takes longer)",
+  "M",
+  "Cost change is visible in the breakdown"
+ ],
+ [
+  "RUL-07",
+  "Fabric weight above a threshold needs a heavier board",
+  "S",
+  "Board upgrade line appears with reason"
+ ],
+ [
+  "RUL-08",
+  "Every rule result appears in a \"Rules applied\" panel with rule ID, version and message",
+  "M",
+  "Panel lists all fired rules, grouped as blocked, warning, info"
+ ],
+ [
+  "QTE-01",
+  "Quote summary: total, price per book, ex and inc VAT, lead time, validity date",
+  "M",
+  "Visible without scrolling on a laptop screen"
+ ],
+ [
+  "QTE-02",
+  "Line-by-line breakdown grouped as materials, labour, machine, setup, adjustments, margin, shipping, each with its source rule or rate and version",
+  "M",
+  "Hover or click on a line shows where the number came from"
+ ],
+ [
+  "QTE-03",
+  "Cost split chart (materials, labour, machine, setup, margin, shipping)",
+  "S",
+  "Chart matches the breakdown totals"
+ ],
+ [
+  "QTE-04",
+  "Export quote as a branded PDF suitable to send to a customer (customer version hides internal costs and margin)",
+  "S",
+  "Two PDF views: internal and customer"
+ ],
+ [
+  "QTE-05",
+  "Quote status: draft, issued, accepted, lost (with lost reason)",
+  "S",
+  "Status change is logged"
+ ],
+ [
+  "OVR-01",
+  "Designer can override any line or the final price",
+  "M",
+  "Overridden values are clearly marked; original shown struck through"
+ ],
+ [
+  "OVR-02",
+  "Reason is required: a category (customer relationship, competitor price, complexity underestimated, material price change, other) plus free text",
+  "M",
+  "Save is blocked without a reason"
+ ],
+ [
+  "OVR-03",
+  "Overrides are stored for later analysis (feeds AI-03)",
+  "M",
+  "Overrides queryable by rule, category and date"
+ ],
+ [
+  "HIS-01",
+  "Every saved quote stores the spec, the rule set and rate set versions, and the full result",
+  "M",
+  ""
+ ],
+ [
+  "HIS-02",
+  "Reopening an old quote recalculates with its original versions and gets the identical total",
+  "M",
+  "Automated test proves this"
+ ],
+ [
+  "HIS-03",
+  "Quote list with search and filters (customer, date, status, value)",
+  "M",
+  ""
+ ],
+ [
+  "HIS-04",
+  "\"Re-price with current rules\" shows the old and new totals side by side",
+  "S",
+  "Differences explained line by line"
+ ],
+ [
+  "ADM-01",
+  "Admin screen lists all rates by category with value, unit and version",
+  "M",
+  ""
+ ],
+ [
+  "ADM-02",
+  "Admin edits a rate or rule limit; this creates a new draft version, never edits the live one in place",
+  "M",
+  "Live version unchanged until approval"
+ ],
+ [
+  "ADM-03",
+  "Every change is validated before saving (types, ranges, required fields, no contradictory rules, schema check)",
+  "M",
+  "Invalid changes are rejected with a reason"
+ ],
+ [
+  "ADM-04",
+  "Admin can add or edit a rule using a structured form (condition builder), not raw code",
+  "M",
+  "A non-programmer can add \"if binding = Ring then max pages = 60\""
+ ],
+ [
+  "ADM-05",
+  "Full version history with diff between any two versions",
+  "S",
+  ""
+ ],
+ [
+  "ADM-06",
+  "Rule sets can be exported and imported as JSON/YAML",
+  "S",
+  "Round trip gives an identical rule set"
+ ],
+ [
+  "WF-01",
+  "Three roles: Designer, Admin, Approver. Demo login lets the user switch role from a menu (no real passwords)",
+  "M",
+  "Role switch visible in header"
+ ],
+ [
+  "WF-02",
+  "A draft rule or rate change must be approved by a different user before it goes live",
+  "M",
+  "The author cannot approve their own change"
+ ],
+ [
+  "WF-03",
+  "Approval shows the impact report (IMP-01) before the approve button",
+  "M",
+  ""
+ ],
+ [
+  "WF-04",
+  "Every change, approval and override is written to the audit log",
+  "M",
+  "Audit screen lists who, what, when"
+ ],
+ [
+  "IMP-01",
+  "For a draft rule or rate change, re-run all saved quotes and list which ones change, by how much, and why",
+  "M",
+  "Report shows count changed, total value shift, biggest movers"
+ ],
+ [
+  "IMP-02",
+  "\"Golden quotes\" are flagged reference quotes; any change that alters one shows a red warning",
+  "M",
+  ""
+ ],
+ [
+  "INT-01",
+  "REST API for price, quotes, rules and rates, documented with OpenAPI (auto-generated)",
+  "M",
+  "/docs page live"
+ ],
+ [
+  "INT-02",
+  "Quote JSON export in a stable schema, standing in for a future ERP or accounts link",
+  "S",
+  "Schema documented"
+ ],
+ [
+  "NFR-01",
+  "Performance",
+  "Pricing a quote returns in under 300 ms; impact check over 500 quotes in under 5 s",
+  ""
+ ],
+ [
+  "NFR-02",
+  "Usability",
+  "Designer can price the example scenario in under 2 minutes with no training; Pike vocabulary throughout; keyboard friendly",
+  ""
+ ],
+ [
+  "NFR-03",
+  "Accessibility",
+  "WCAG 2.2 AA: labels on all inputs, colour never the only signal, focus states, axe checks pass in CI",
+  ""
+ ],
+ [
+  "NFR-04",
+  "Responsiveness",
+  "Works on a laptop (1366 px) and a tablet; mobile is view-only",
+  ""
+ ],
+ [
+  "NFR-05",
+  "Reliability",
+  "AI and PDF failures never block pricing; clear error messages",
+  ""
+ ],
+ [
+  "NFR-06",
+  "Security",
+  "API key and secrets in environment variables only; input validation on every endpoint; no secrets in the repo; rate limiting on AI endpoints; demo roles clearly marked as not production auth",
+  ""
+ ],
+ [
+  "NFR-07",
+  "Data integrity",
+  "Money as integer pence or Decimal; rule and rate versions immutable once live; audit log append-only",
+  ""
+ ],
+ [
+  "NFR-08",
+  "Maintainability",
+  "Engine, rules, data access and UI in separate modules; type hints and linting (ruff, mypy or eslint and tsc); README explains structure",
+  ""
+ ],
+ [
+  "NFR-09",
+  "Testability",
+  "At least 90% line coverage on the pricing engine and rules evaluator; every M requirement traced to at least one test",
+  ""
+ ],
+ [
+  "NFR-10",
+  "Portability",
+  "Runs as a single Windows executable with no install, and as a Docker container",
+  ""
+ ],
+ [
+  "NFR-11",
+  "Observability",
+  "Structured logs for each pricing call (spec hash, versions, total, duration)",
+  ""
+ ],
+ [
+  "NFR-12",
+  "Privacy",
+  "Demo data contains no real customer details; enquiry text sent to the LLM is not stored beyond the extracted spec unless the user saves it",
+  "## Architecture and tech stack The app is a single FastAPI service with a React front end. A pure-Python pricing engine sits in the middle, and it reads rules and rates from the database. The UI only collects input and shows results. The engine has no knowledge of the UI or the database, so it can be tested on its own and later reused by other parts of the Digital Decision Support system. Services pass a spec plus the live rule set and rate set into the engine. AI calls go out only to extract a spec or word an explanation.  ### Layers  - - Web UI (React): configure, quote, history, admin, approvals, audit, AI panels. Calls the REST API only.  - API layer (FastAPI): validation (Pydantic), roles, rate limiting, OpenAPI docs.  - Application services: QuoteService, RulesAdminService, ApprovalService, ImpactService, IntakeService (LLM), InsightService (unusual orders, rule suggestions).  - Domain core (no I/O): pricing engine, rules evaluator, constraint checker, derivations. Takes a spec, a rule set and a rate set, and returns a result with a full trace.  - Knowledge store (database): versioned rule sets and rate sets, quotes, overrides, audit log.  - External: Anthropic Claude API (intake and explanation text only).  ### Tech stack"
+ ]
+]

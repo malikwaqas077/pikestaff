@@ -5,7 +5,7 @@ import { Card, Spinner } from '../components/ui'
 import { dec, humanise } from '../lib/format'
 import { useSession } from '../lib/session'
 
-const CAT_ORDER = ['labour', 'machine', 'material', 'setup', 'adjustment', 'margin', 'shipping', 'tax', 'constraint', 'scheduling', 'quote']
+const CAT_ORDER = ['labour', 'machine', 'material', 'setup', 'adjustment', 'margin', 'shipping', 'tax', 'constraint', 'scheduling', 'quote', 'approval']
 
 function strip(p: RatesPayload): RatesPayload {
   // The server assigns per-item versions; send the values only.

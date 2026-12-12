@@ -184,6 +184,35 @@ def insert_golden(s: Session) -> int:
     return n
 
 
+def insert_waiting(s: Session, today: date | None = None) -> int:
+    """Two synthetic quotes already sent for approval, so the Approvals page has something to show."""
+    from ..seedload import example_spec
+    from . import approval
+
+    today = today or date.today()
+    base = example_spec(today)
+    made = 0
+    for cust, ref, kind, value, cat, reason in [
+        ("Kestrel Upholstery", "KU-SS27", "total_pct", Decimal("18"), "complexity_underestimated",
+         "Customer wants hand-finished bound edges on the hero swatches"),
+        ("Oakmere Sofas", "OS-RANGE-12", "margin", Decimal("15"), "customer_relationship",
+         "Matching last year's price for a key account"),
+    ]:
+        spec = base.model_copy(update={"customer_name": _syn(cust), "customer_reference": ref, "books": 80 if kind == "margin" else 50,
+                                       "date_required": today + timedelta(days=30), "notes": "Synthetic demo data"})
+        if kind == "margin":
+            ov = Override(target="margin_pct", new_value=value, reason_category=cat, reason=reason, user="sam.designer")  # type: ignore[arg-type]
+        else:
+            engine = quotes.price_live(s, spec, today)
+            assert engine.totals is not None
+            new_total = (engine.totals.subtotal_ex_vat * (1 + value / 100)).quantize(Decimal("0.01"))
+            ov = Override(target="total", new_value=new_total, reason_category=cat, reason=reason, user="sam.designer")  # type: ignore[arg-type]
+        q = quotes.save_quote(s, spec, [ov], user="sam.designer", role="designer", as_of=today, synthetic=True)
+        approval.request(s, q, "sam.designer", "designer", "Synthetic demo: please check before it goes out")
+        made += 1
+    return made
+
+
 def bootstrap(s: Session, synthetic_count: int = 200) -> dict[str, int]:
     """Seed an empty database: knowledge v1, golden quotes, synthetic history."""
     knowledge.ensure_seeded(s)
@@ -192,4 +221,5 @@ def bootstrap(s: Session, synthetic_count: int = 200) -> dict[str, int]:
         return {"golden": 0, "synthetic": 0}
     g = insert_golden(s)
     n = generate(s, synthetic_count)
-    return {"golden": g, "synthetic": n}
+    w = insert_waiting(s) if synthetic_count else 0
+    return {"golden": g, "synthetic": n + w}

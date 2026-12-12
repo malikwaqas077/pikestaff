@@ -2,17 +2,22 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { ChevronDown, Mail, Sparkles } from 'lucide-react'
 import { useState } from 'react'
 import { get, post } from '../api/client'
-import type { IntakeResponse } from '../api/types'
+import { Recording } from "../pages/Capture"
+import type { IntakeResponse, Origin } from '../api/types'
 import { useSession } from '../lib/session'
 import { Badge, Button, Spinner } from './ui'
 
 /** AI-01: paste a customer email, get a draft spec. The designer checks every field before pricing. */
-export function IntakePanel({ onResult }: { onResult: (r: IntakeResponse) => void }) {
+export function IntakePanel({ onResult }: { onResult: (r: IntakeResponse, origin:Origin) => void }) {
   const { meta } = useSession()
   const [open, setOpen] = useState(false)
   const [text, setText] = useState('')
   const samples = useQuery({ queryKey: ['intake-samples'], queryFn: () => get<{ key: string; title: string; text: string }[]>('intake/samples'), enabled: open })
-  const run = useMutation({ mutationFn: (t: string) => post<IntakeResponse>('intake', { text: t }), onSuccess: (r) => r.available && onResult(r) })
+  const [source,setSource]=useState('email')
+  const [id,setId]=useState<number>()
+  const inbox=useQuery({queryKey:['enquiries'],queryFn:()=>get<Origin[]>('enquiries'),enabled:open&&source==='form',staleTime:0})
+  const run=useMutation({mutationFn:(origin:Origin)=>post<IntakeResponse>('intake',origin),onSuccess:(r,origin)=>{if(r.available)onResult(r,origin)}})
+  const origin={source:inbox.data?.find(x=>x.id===id)?.source??source,text,id}
   const r = run.data
 
   return (
@@ -25,7 +30,7 @@ export function IntakePanel({ onResult }: { onResult: (r: IntakeResponse) => voi
           className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left"
         >
           <Sparkles size={17} className="text-amber-ai" aria-hidden />
-          <span className="font-serif text-[15px] font-semibold">Start from a customer email</span>
+          <span className="font-serif text-[15px] font-semibold">Start from an enquiry</span>
           <Badge tone="ai">AI draft</Badge>
           <span className="hidden text-[12.5px] text-ink-soft md:inline">Paste an enquiry, check the fields it fills, then price.</span>
           <ChevronDown size={16} className={`ml-auto text-ink-soft transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden />
@@ -34,32 +39,45 @@ export function IntakePanel({ onResult }: { onResult: (r: IntakeResponse) => voi
       {open && (
         <div className="border-t border-[#f1d9a6] px-4 pt-3 pb-4">
           {meta && !meta.ai_available && (
-            <p className="mb-2 rounded-md bg-warn-soft px-3 py-2 text-[12.5px] text-warn">AI intake is switched off on this server (no API key). Fill the form by hand; everything else works.</p>
+            <p className="mb-2 rounded-md bg-warn-soft px-3 py-2 text-[12.5px] text-warn">AI unavailable. Synthetic samples support offline replay. You can also attach the enquiry and fill the form manually.</p>
           )}
-          <div className="mb-2 flex flex-wrap items-center gap-1.5 text-[12px] text-ink-soft">
+          <div className="my-3 flex flex-wrap items-center gap-3 text-sm">
+            {['email','phone','form'].map((v,i)=><Button key={v} disabled={run.isPending} variant={v===source?'clay':'secondary'} onClick={()=>{setSource(v);setText('');setId(undefined);run.reset()}}>{['Email','Phone call','Contact form'][i]}</Button>)}
+            <a className="underline" href="./contact" target="_blank" rel="noreferrer">Open customer form</a>
+            <a className="underline" href="./chat" target="_blank" rel="noreferrer">Customer chat</a>
+          </div>
+          {source==='phone' && <><a href="api/sample-call" className="text-sm underline">Download synthetic phone recording</a><Recording onText={setText}/></>}
+          {source==='form' && <div className="my-3 grid gap-2 text-sm"><h3>Enquiries</h3>
+            <button onClick={()=>inbox.refetch()} className="text-left underline">Refresh inbox</button>
+            {inbox.data?.length===0 && <p>No unassigned enquiries.</p>}
+            {inbox.data?.map(x=><button key={x.id} className="rounded border border-thread p-2 text-left" onClick={()=>{setSource('form');setId(x.id);setText(x.text);run.reset()}}>#{x.id} · {x.source} · {x.text.slice(0,120)}</button>)}
+          </div>}
+          {source==='email' && <div className="mb-2 flex flex-wrap items-center gap-1.5 text-[12px] text-ink-soft">
             <Mail size={13} aria-hidden /> Try a synthetic enquiry:
             {samples.data?.map((s) => (
               <button key={s.key} type="button" onClick={() => setText(s.text)} className="rounded-full bg-white px-2 py-0.5 text-[12px] font-medium text-ink ring-1 ring-thread hover:bg-linen">
                 {s.title}
               </button>
             ))}
-          </div>
+          </div>}
           <label htmlFor="intake-text" className="sr-only">
-            Customer email
+            Original enquiry
           </label>
           <textarea
             id="intake-text"
             rows={7}
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="Paste the customer's email here. It is sent to the model once and is not stored."
+            readOnly={source==="form"} placeholder="Paste an enquiry. The original will be attached when you save the quote."
             className="w-full rounded-md border border-thread bg-white px-3 py-2 font-mono text-[12.5px] leading-relaxed"
           />
           <div className="mt-2 flex flex-wrap items-center gap-3">
-            <Button type="button" variant="clay" disabled={text.trim().length < 10 || run.isPending} onClick={() => run.mutate(text)}>
+            <Button type="button" variant="clay" disabled={text.trim().length < 10 || run.isPending} onClick={() => run.mutate(origin)}>
               <Sparkles size={15} /> Draft the spec
             </Button>
-            {run.isPending && <Spinner label="Reading the email…" />}
+            <Button variant="secondary" disabled={!text.trim()||run.isPending} onClick={()=>onResult({available:true,spec:{},fields:{},ask_customer:[],dropped:[]},origin)}>Attach and enter manually</Button>
+            {run.error && <p role="alert">{run.error.message}</p>}
+            {run.isPending && <Spinner label="Reading the enquiry…" />}
             <span className="text-[11.5px] text-ink-soft">
               The model only fills spec fields. It never sets prices; the rules engine does that. {meta?.ai_model && `Model: ${meta.ai_model}.`}
             </span>

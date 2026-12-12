@@ -23,6 +23,7 @@ from sqlalchemy import (
     UniqueConstraint,
     create_engine,
     event,
+    inspect,
 )
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
@@ -63,7 +64,8 @@ class Quote(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     number: Mapped[str] = mapped_column(String(20), unique=True)
-    status: Mapped[str] = mapped_column(String(12), default="draft")  # draft | issued | accepted | lost
+    # draft | awaiting_approval | approved | issued | rejected | accepted | lost
+    status: Mapped[str] = mapped_column(String(20), default="draft")
     lost_reason: Mapped[str] = mapped_column(Text, default="")
     customer_name: Mapped[str] = mapped_column(String(160), index=True)
     spec: Mapped[dict[str, Any]] = mapped_column(JSON)
@@ -81,6 +83,9 @@ class Quote(Base):
     golden: Mapped[bool] = mapped_column(Boolean, default=False)
     synthetic: Mapped[bool] = mapped_column(Boolean, default=False)
     flag_reviews: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    # Manager sign-off for flagged quotes: state, reasons, who asked, who decided, and the
+    # fingerprint of the exact spec and price that was approved (an edit voids the approval).
+    approval: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
     created_by: Mapped[str] = mapped_column(String(80), default="designer")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
@@ -166,6 +171,13 @@ class Database:
         self.Session = sessionmaker(self.engine, expire_on_commit=False, future=True)
 
     def create_all(self) -> None:
+        # Older desktop demos were created without Alembic. SQLite does
+        # not enforce VARCHAR lengths, so only the new JSON column is needed.
+        schema = inspect(self.engine)
+        if self.engine.dialect.name == "sqlite" and schema.has_table("quote") and not schema.has_table("alembic_version"):
+            if not any(c["name"] == "approval" for c in schema.get_columns("quote")):
+                with self.engine.begin() as conn:
+                    conn.exec_driver_sql("ALTER TABLE quote ADD COLUMN approval JSON NOT NULL DEFAULT '{}'")
         Base.metadata.create_all(self.engine)
 
     @contextmanager
@@ -179,3 +191,18 @@ class Database:
             raise
         finally:
             s.close()
+
+
+class Enquiry(Base):
+    __tablename__ = "enquiry"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    source: Mapped[str] = mapped_column(String(20))
+    text: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(default=utcnow)
+    quote_id: Mapped[int | None] = mapped_column(ForeignKey("quote.id"),unique=True)
+
+
+class JobActual(Base):
+    __tablename__ = "job_actual"
+    quote_id: Mapped[int] = mapped_column(ForeignKey("quote.id"),primary_key=True)
+    values_json: Mapped[dict[str,Any]] = mapped_column(JSON)

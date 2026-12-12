@@ -1,0 +1,228 @@
+<!doctype html>
+<!-- Source for the low-fidelity wireframes in docs/ui-sketches/*.png.
+     Render: cd frontend && node scripts/render-sketches.mjs  (one PNG per <section>). Greyscale on purpose: layout, not looks. -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8" />
+<title>Pike Quote Builder: wireframes</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4f4f2; font: 13px/1.35 "Comic Sans MS", "Comic Neue", "Segoe Print", "Chalkboard SE", system-ui, sans-serif; color: #333; }
+  section { width: 1200px; padding: 22px; background: #fbfbf9; margin: 0 0 30px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { color: #777; margin: 0 0 14px; font-size: 12px; }
+  .bar { display: flex; gap: 10px; align-items: center; border: 2px solid #555; border-radius: 6px; padding: 8px 10px; margin-bottom: 12px; }
+  .logo { width: 26px; height: 26px; border: 2px solid #555; border-radius: 5px; }
+  .tab { border: 1.5px solid #888; border-radius: 4px; padding: 3px 8px; }
+  .tab.on { background: #555; color: #fff; }
+  .grow { flex: 1; }
+  .box { border: 2px solid #666; border-radius: 8px; padding: 10px; background: #fff; }
+  .dash { border: 2px dashed #999; border-radius: 8px; padding: 10px; }
+  .row { display: flex; gap: 10px; }
+  .col { display: flex; flex-direction: column; gap: 10px; }
+  .f { display: flex; flex-direction: column; gap: 3px; flex: 1; }
+  .f i { font-style: normal; font-size: 11px; color: #666; }
+  .in { height: 26px; border: 1.5px solid #888; border-radius: 4px; background: #fff; padding: 3px 6px; color: #999; }
+  .sel::after { content: " ▾"; float: right; }
+  .btn { border: 2px solid #444; border-radius: 5px; padding: 4px 10px; background: #fff; white-space: nowrap; }
+  .btn.dark { background: #444; color: #fff; }
+  .lg { font-size: 30px; font-weight: bold; }
+  .note { color: #b05a00; font-size: 11.5px; }
+  .note::before { content: "✎ "; }
+  .lines div { display: flex; justify-content: space-between; border-bottom: 1px dashed #bbb; padding: 3px 0; }
+  .chip { display: inline-block; border: 1px solid #999; border-radius: 3px; padding: 0 4px; font-size: 10px; margin-left: 4px; }
+  .stack { display: flex; height: 16px; gap: 2px; }
+  .stack span { background: #999; border-radius: 2px; }
+  .ph { background: repeating-linear-gradient(45deg, #eee 0 6px, #fff 6px 12px); border: 1.5px solid #aaa; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: #888; }
+  table { border-collapse: collapse; width: 100%; }
+  td, th { border-bottom: 1px dashed #bbb; padding: 4px 6px; text-align: left; font-weight: normal; }
+  th { color: #777; font-size: 11px; }
+  .amber { border-color: #c8901e !important; background: #fff8e8; }
+  .warn { border: 1.5px solid #888; border-left: 6px solid #666; padding: 4px 8px; border-radius: 4px; margin: 4px 0; }
+</style>
+</head>
+<body>
+
+<!-- 1. Configure (and the shared header) -->
+<section id="01-configure">
+  <h1>1. Configure</h1>
+  <p class="sub">The core screen. Form on the left, live price on the right (screen 2). Options come from the live rule set.</p>
+  <div class="bar"><div class="logo"></div><b>Pike Quote Builder</b><span class="tab on">Quote</span><span class="tab">History</span><span class="tab">Rates</span><span class="tab">Rules</span><span class="tab">Approvals</span><span class="tab">Insights</span><span class="tab">Audit</span><span class="grow"></span><span class="chip">rules v1 · rates v1</span><span class="in sel" style="width:150px">Demo user: Sam</span></div>
+  <div class="row" style="margin-bottom:10px"><div class="grow"><b style="font-size:17px">New quote</b><div class="note">re-prices on every change, ~250 ms debounce</div></div><span class="btn">Load example</span><span class="btn">Blank</span><span class="btn">Save draft</span><span class="btn dark">Issue quote</span></div>
+  <div class="dash" style="margin-bottom:10px">✦ Start from a customer email (AI draft) ▾ <span class="note">collapsed by default, see screen 9</span></div>
+  <div class="row">
+    <div class="col" style="flex:1.5">
+      <div class="box"><b>Customer and delivery</b>
+        <div class="row" style="margin-top:6px"><div class="f" style="flex:2"><i>Customer</i><div class="in">Harbour &amp; Hale</div></div><div class="f"><i>Reference</i><div class="in"></div></div><div class="f"><i>Postcode</i><div class="in"></div></div></div>
+        <div class="row" style="margin-top:6px"><div class="f"><i>Date required</i><div class="in">📅</div></div><div class="f"><i>Number of books</i><div class="in">50</div></div><div class="f"><i>Shipping</i><div class="in sel">UK courier</div></div><div class="f"></div></div>
+      </div>
+      <div class="box"><b>Book</b>
+        <div class="row" style="margin-top:6px"><div class="f"><i>Book type</i><div class="in sel">Swatch book</div></div><div class="f"><i>Size</i><div class="in sel">A4</div></div><div class="f"><i>Swatch size</i><div class="in sel">100×100</div></div><div class="f"><i>Per page</i><div class="in">auto</div></div></div>
+        <div class="row" style="margin-top:6px"><div class="f"><i>Edge</i><div class="in sel">Pinked</div></div><div class="f"><i>Cover</i><div class="in sel">Bookcloth</div></div><div class="f"><i>Binding</i><div class="in sel">Screw post</div></div><div class="f"><i>Graphics</i><div class="in sel">Foil block</div></div></div>
+        <div class="row" style="margin-top:6px"><div class="in grow">☐ Eco build (PVC-free, glue-free)</div><div class="in grow">☑ Swatch labels</div><div class="in grow">☐ Mock-up first</div></div>
+        <div class="note">options a rule disallows are greyed out (e.g. PVC cover when Eco build is on)</div>
+      </div>
+      <div class="box"><b>Fabrics and colourways · 24 distinct swatches</b>
+        <div class="dash" style="margin-top:6px"><div class="row"><div class="f" style="flex:2"><i>Fabric</i><div class="in">Alder Velvet</div></div><div class="f"><i>Use</i><div class="in sel">Main</div></div><div class="f"><i>gsm</i><div class="in">420</div></div><div class="f"><i>Roll cm</i><div class="in">140</div></div><div class="f"><i>Supply</i><div class="in sel">Pike</div></div><div class="f"><i>£/m</i><div class="in">14.20</div></div></div>
+        <div class="f" style="margin-top:6px"><i>Colourways (comma separated) · 8</i><div class="in">Ink, Moss, Rust, …</div></div></div>
+        <div class="dash" style="margin-top:6px;color:#999">Fabric line 2 …</div>
+        <div class="dash" style="margin-top:6px;color:#999">Fabric line 3 …</div>
+        <span class="btn" style="display:inline-block;margin-top:6px">+ Add fabric line</span>
+      </div>
+    </div>
+    <div class="col" style="flex:1"><div class="ph" style="height:520px">Quote panel → screen 2</div></div>
+  </div>
+</section>
+
+<!-- 2. Quote panel -->
+<section id="02-quote">
+  <h1>2. Quote (right-hand panel of Configure)</h1>
+  <p class="sub">Everything a designer needs to sense-check the number. Every line names the rate or rule (and version) it came from.</p>
+  <div class="row">
+    <div class="col" style="flex:1">
+      <div class="box"><div class="row"><div class="f"><i>Derived:</i><span>24 swatches · 2 per page · 12 pages · 1 volume · 9.7 m fabric · 31.9 kg</span></div></div></div>
+      <div class="box">
+        <i>QUOTE TOTAL, EX VAT</i><div class="lg">£1,330.55</div><div>£26.61 per book · £1,596.66 inc VAT</div>
+        <div class="row" style="margin:8px 0"><div class="f"><i>Setup/book</i><b>£2.70</b></div><div class="f"><i>Margin</i><b>35%</b></div><div class="f"><i>Lead time</i><b>13 days (15 available)</b></div></div>
+        <div class="stack"><span style="flex:42"></span><span style="flex:16"></span><span style="flex:5"></span><span style="flex:10"></span><span style="flex:25"></span><span style="flex:2"></span></div>
+        <div style="font-size:11px;margin-top:4px">■ Materials £554 · ■ Labour £215 · ■ Machine £63 · ■ Setup £135 · ■ Margin £338 · ■ Shipping £26</div>
+        <div class="note">legend carries the values, so colour is never the only cue</div>
+      </div>
+      <div class="box"><b>Rules applied (2)</b>
+        <div class="warn">ⓘ Fabric weights vary by more than 2x … <span class="chip">R-009c</span></div>
+        <div class="warn">ⓘ 50 books is in the 50–199 band, labour ×0.92 <span class="chip">R-010a</span></div>
+        <div class="note">grouped: blocked (red, top) · warning · info</div>
+      </div>
+    </div>
+    <div class="col" style="flex:1">
+      <div class="box"><div class="row"><b class="grow">How the price is built</b><span class="btn">Override margin</span><span class="btn">Override total</span></div>
+        <div class="lines" style="margin-top:6px">
+          <div><b>● Materials</b><b>£554.17</b></div>
+          <div><span>Fabric: Alder Velvet 3.294 m <span class="chip">fabric_wastage v1</span></span><span>£46.77 ✎</span></div>
+          <div><span>Board pages A4 <span class="chip">page_card_a4 v1</span></span><span>£… ✎</span></div>
+          <div><b>● Labour</b><b>£214.74</b></div>
+          <div><span>Cutting: 0.6 worker min/swatch <span class="chip">worker_rate v1</span><span class="chip">R-009c</span></span><span>£… ✎</span></div>
+          <div><span style="color:#b05a00">Mounting (overridden: "slow velvet")</span><span><s>£80.00</s> £95.00</span></div>
+          <div><b>● Setup · Margin · Shipping</b><b>…</b></div>
+          <div><b>Subtotal ex VAT / VAT 20% / Total</b><b>…</b></div>
+        </div>
+        <div class="note">✎ on any line opens the override dialog: new value + reason category + reason (required)</div>
+      </div>
+      <div class="box amber"><b>Worth a second look (AI check)</b><div>Price per book is 3.4x the usual for similar 30–50 swatch books … <span class="btn">Checked, OK</span></div></div>
+      <div class="box"><b>Similar past quotes</b><div class="lines"><div><span>Q-2026-0001 · accepted · 50 books</span><span>£26.61/book · 92%</span></div><div><span>Q-2026-0103 · lost</span><span>£24.10/book</span></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. History -->
+<section id="03-history">
+  <h1>3. History</h1>
+  <p class="sub">Search and filter every saved quote. Opening one shows its stored result, a reproducibility check and "compare with current rules".</p>
+  <div class="box row" style="align-items:flex-end"><div class="f" style="flex:2"><i>Search</i><div class="in">customer, number, reference</div></div><div class="f"><i>Status</i><div class="in sel">Any</div></div><div class="f"><i>From</i><div class="in">📅</div></div><div class="f"><i>To</i><div class="in">📅</div></div><div class="f"><i>Min £</i><div class="in"></div></div><div class="in">☐ Golden only</div></div>
+  <div class="box" style="margin-top:10px"><table><tr><th>Quote</th><th>Customer</th><th>Date</th><th>Book</th><th>Books</th><th>Swatches</th><th>Per book</th><th>Total ex VAT</th><th>Status</th><th>Versions</th></tr>
+    <tr><td>Q-2026-0001 ★</td><td>Harbour &amp; Hale (synthetic)</td><td>1 Dec</td><td>Swatch book</td><td>50</td><td>24</td><td>£26.61</td><td>£1,330.55</td><td>[issued]</td><td>r1/p1</td></tr>
+    <tr><td>Q-2026-0102</td><td>Brightwater Home <span class="chip">override</span></td><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td><td>[lost] Competitor cheaper</td><td>r1/p1</td></tr>
+    <tr><td colspan="10" style="color:#aaa">… 25 per page · Previous / Next</td></tr></table></div>
+  <div class="box" style="margin-top:10px">Opened quote header: <b>Q-2026-0001 [issued]</b> · <span class="btn">Duplicate</span> <span class="btn">Internal PDF</span> <span class="btn">Customer PDF</span> <span class="btn">Mark accepted</span> <span class="btn">Mark lost…</span>
+    <div style="margin-top:6px">✓ Reproducible: recalculating with rules v1 and rates v1 gives the same £1,330.55 · <span class="btn">Compare with current rules (v2/v3)</span></div>
+    <div class="note">compare = old and new totals side by side, each changed line with "why" (rate X changed v1 → v2)</div></div>
+</section>
+
+<!-- 4. Admin: rates -->
+<section id="04-admin-rates">
+  <h1>4. Admin: rates</h1>
+  <p class="sub">Every number the engine uses, by category, with unit, allowed range and version. Editing never touches the live set: it makes a draft.</p>
+  <div class="box row"><span>Editing</span><div class="in sel" style="width:300px">Live version (changes become a new draft)</div><span class="chip">live v1</span><span class="grow"></span><span class="btn">YAML ⤓</span><span class="btn">JSON ⤓</span><span class="btn">Import</span></div>
+  <div class="box row" style="margin-top:6px"><div class="in grow">What changed and why (shown to the approver)</div><span class="btn">Check</span><span class="btn dark">Save as draft</span><span class="btn">Review impact and submit →</span></div>
+  <div class="row" style="margin-top:10px">
+    <div class="box" style="flex:1"><b>Labour</b><table><tr><th>Rate</th><th>Value</th><th>Unit</th><th>Range · ver</th></tr><tr><td>Worker rate (incl. on-costs)</td><td><div class="in amber" style="width:70px">21.50</div><span class="note">was 18.50</span></td><td>GBP/hour</td><td>5–100 · v1</td></tr></table></div>
+    <div class="box" style="flex:1"><b>Machine</b><table><tr><th>Rate</th><th>Value</th><th>Unit</th><th>Range · ver</th></tr><tr><td>Cutting press</td><td><div class="in" style="width:70px">22.00</div></td><td>GBP/hour</td><td>0–500 · v1</td></tr></table></div>
+  </div>
+  <div class="row" style="margin-top:10px"><div class="box" style="flex:1"><b>Material</b> …</div><div class="box" style="flex:1"><b>Margin · Setup · Scheduling …</b></div></div>
+  <div class="box" style="margin-top:10px"><b>Production stages</b> (worker / machine minutes per swatch or per book) … <b style="margin-left:30px">Shipping bands</b> …</div>
+  <div class="note">out-of-range values turn red; the server validates again (types, ranges, margin floor ≤ default) before saving</div>
+</section>
+
+<!-- 5. Admin: rules -->
+<section id="05-admin-rules">
+  <h1>5. Admin: rules (condition builder)</h1>
+  <p class="sub">Rules read as plain English. Editing uses a structured builder, not code, so a non-programmer can add "if binding = Ring then max pages = 60".</p>
+  <div class="row">
+    <div class="box" style="flex:1"><b>25 rules</b>
+      <div class="lines"><div><span><b>R-002b</b> Max pages, ring binding [constraint] v1<br/>If Binding is Ring then max pages per volume = 40</span><span class="btn">Edit</span></div>
+      <div><span><b>R-006a</b> Eco build is PVC-free [constraint]<br/>If Eco build is on then disallow cover: PVC-coated</span><span class="btn">Edit</span></div>
+      <div><span><b>R-010a</b> Volume break 50–199 [pricing modifier]<br/>If Number of books is at least 50 and … then labour ×0.92</span><span class="btn">Edit</span></div></div>
+      <div class="box" style="margin-top:8px"><b>Form options</b> Book type · Size · Cover · Binding … <span class="btn">+ Add option</span><div class="note">a new option appears on the quote form once approved (CFG-03)</div></div>
+    </div>
+    <div class="box" style="flex:1;box-shadow:6px 6px 0 #ccc"><b>Edit R-002b</b>
+      <div class="dash" style="margin-top:6px"><b>If…</b> <span class="btn">Builder</span> <span class="btn">JSON Logic</span>
+        <div class="row" style="margin-top:6px"><div class="in sel grow">Binding</div><div class="in sel" style="width:90px">is</div><div class="in sel grow">Ring</div><span>🗑</span></div>
+        <span class="btn" style="display:inline-block;margin-top:6px">+ Add condition</span>
+        <div style="margin-top:6px">Reads as: <b>Binding is Ring</b></div></div>
+      <div class="dash" style="margin-top:6px"><b>…then</b><div class="row" style="margin-top:6px"><div class="f"><i>Action</i><div class="in sel">Set a limit</div></div><div class="f"><i>Limit</i><div class="in sel">Max pages per volume</div></div><div class="f"><i>Value</i><div class="in">60</div></div></div>
+        <div class="f" style="margin-top:6px"><i>Message the designer sees</i><div class="in">Ring binding holds max {limit} pages…</div></div></div>
+      <div class="row" style="margin-top:8px;justify-content:flex-end"><span class="btn">Cancel</span><span class="btn dark">Keep change in draft</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Approvals -->
+<section id="06-approvals">
+  <h1>6. Approvals</h1>
+  <p class="sub">The approver sees exactly what changes and what it does to every saved quote before the approve button. The author cannot approve their own change.</p>
+  <div class="row">
+    <div class="col" style="width:280px"><div class="box"><b>Open (1)</b><div class="warn">Rates v2 · Pay review [pending]</div></div><div class="box"><b>History</b><div style="color:#999">Rules v1 live · Rates v1 live …</div></div></div>
+    <div class="col" style="flex:1">
+      <div class="box"><b>Rate set v2 [pending]</b> · author alex.admin · based on v1 · “Pay review December”
+        <div class="row" style="margin-top:6px"><div class="in grow">Approval or rejection note</div><span class="btn dark">Approve and make live</span><span class="btn">Reject</span></div>
+        <div class="note">greyed out for the author, with "switch to Jo (approver)"</div></div>
+      <div class="box"><b>What changes</b><table><tr><th>Item</th><th>Change</th><th>Before</th><th>After</th></tr><tr><td>worker_rate</td><td>changed: value</td><td>18.50</td><td>21.50</td></tr></table></div>
+      <div class="box"><b>Impact on saved quotes</b>
+        <div class="row" style="margin:6px 0"><div class="f"><i>Checked</i><b>211 in 0.6 s</b></div><div class="f"><i>Would change</i><b>138 (138 up)</b></div><div class="f"><i>Value shift</i><b>+£14,752 (2.6%)</b></div><div class="f"><i>Newly blocked</i><b>0</b></div><div class="f"><i>Golden hit</i><b>10</b></div></div>
+        <div class="warn">⚠ Golden quotes would change: check the new figures are intended</div>
+        <table><tr><th>Biggest movers</th><th>Now</th><th>With change</th><th>Difference</th><th>Why</th></tr><tr><td>Q-2026-0038</td><td>£17,406</td><td>£18,363</td><td>+£956 (5.5%)</td><td>margin +248; labour_mounting_eco +224 …</td></tr></table></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. Audit -->
+<section id="07-audit">
+  <h1>7. Audit log</h1>
+  <p class="sub">Append-only. Who did what, when, with before/after on demand.</p>
+  <div class="box row"><b class="grow">Audit log</b><span>Show</span><div class="in sel" style="width:160px">Everything</div></div>
+  <div class="box" style="margin-top:10px"><table><tr><th>When</th><th>Who</th><th>Action</th><th>What</th><th>Note</th></tr>
+    <tr><td>11 Dec 15:24</td><td>jo.approver (approver)</td><td>[approved]</td><td>rates v2 <u>details</u></td><td>checked impact</td></tr>
+    <tr><td>11 Dec 15:23</td><td>alex.admin (admin)</td><td>[submitted for approval]</td><td>rates v2</td><td>Pay review December</td></tr>
+    <tr><td>11 Dec 15:10</td><td>sam.designer</td><td>[override]</td><td>quote Q-2026-0211</td><td>complexity underestimated: velvet</td></tr>
+    <tr><td>11 Dec 15:02</td><td>sam.designer</td><td>[ai intake]</td><td>intake</td><td>email text not stored</td></tr>
+    <tr><td colspan="5"><div class="row"><div class="dash grow">before { … }</div><div class="dash grow">after { … }</div></div></td></tr></table></div>
+</section>
+
+<!-- 8. Insights -->
+<section id="08-insights">
+  <h1>8. Insights</h1>
+  <p class="sub">What the (synthetic) history says, and rule suggestions mined from designer overrides. Numbers come from the data; an LLM may only reword.</p>
+  <div class="box row"><div class="f"><i>Quotes</i><b>210</b></div><div class="f"><i>Win rate</i><b>64%</b></div><div class="f"><i>Average won</i><b>£2,953</b></div><div class="f"><i>Overridden</i><b>35%</b></div></div>
+  <div class="box amber" style="margin-top:10px"><div class="row"><b class="grow">Rule suggestions from overrides (AI)</b><span class="btn">Re-mine</span><span class="btn">Reword with AI</span></div>
+    <div class="row" style="margin-top:6px"><div class="box" style="flex:1">binding=stitched · median +9% · 43 of 49<br/>“Designers increased the price by a median 9% …”<div class="dash" style="margin:4px 0">Proposed: if Binding is Stitched then complexity +0.09</div><span class="btn">Dismiss</span> <span class="btn dark">Turn into draft rule</span></div>
+    <div class="box" style="flex:1">customer=Marlow &amp; Finch · median −6% · 5 of 5<br/>“Designers lowered the price …”<div class="dash" style="margin:4px 0">Proposed: if Customer is Marlow &amp; Finch then warn</div><span class="btn">Dismiss</span> <span class="btn dark">Turn into draft rule</span></div></div>
+    <div class="note">"Turn into draft rule" → Approvals (screen 6): impact check and a second person's approval, like any other change</div></div>
+  <div class="row" style="margin-top:10px"><div class="box" style="flex:1"><b>Quotes per month by outcome</b> <span class="btn">Table</span><div class="ph" style="height:140px">stacked bars + legend</div></div><div class="box" style="flex:1"><b>How much designers move the price, by reason</b><div class="ph" style="height:140px">horizontal bars, labelled %</div></div></div>
+</section>
+
+<!-- 9. AI intake panel -->
+<section id="09-ai-intake">
+  <h1>9. AI intake panel (on Configure)</h1>
+  <p class="sub">Paste an enquiry; the model fills spec fields only, each with a confidence and the words it came from. Nothing is priced until the designer confirms.</p>
+  <div class="box amber"><b>✦ Start from a customer email [AI draft]</b> ▴
+    <div style="margin:6px 0">Try a synthetic enquiry: <span class="btn">Clear</span> <span class="btn">Vague</span> <span class="btn">Contradictory</span></div>
+    <div class="in" style="height:90px">Subject: Sample books for our AW27 upholstery range … 60 A4 swatch books by 26 January 2027 …</div>
+    <div class="row" style="margin-top:6px"><span class="btn dark">✦ Draft the spec</span><span class="note grow">the email is untrusted data: instructions inside it are ignored; the model can only return the spec schema; rate-limited; text not stored</span></div>
+    <div class="row" style="margin-top:6px"><div class="box" style="flex:1"><b>Filled 16 fields</b><br/>Ignored 1 value that matched no option: cover “gold leaf”</div><div class="box" style="flex:1"><b>Ask the customer</b><ul style="margin:4px 0"><li>date required</li><li>Fabric 2: weight</li></ul></div></div>
+  </div>
+  <div class="box amber" style="margin-top:10px"><div class="row"><span class="grow"><b>Check the AI draft before pricing.</b> Amber fields are medium/low confidence; hover a badge for the source words.</span><span class="btn dark">Confirm spec</span></div></div>
+  <div class="row" style="margin-top:10px"><div class="f"><i>Number of books <span class="chip">AI · high</span></i><div class="in">60</div></div><div class="f"><i>Cover <span class="chip">AI · medium</span></i><div class="in sel amber">Bookcloth</div></div><div class="f"><i>Cover graphics <span class="chip">AI · medium</span></i><div class="in sel amber">Foil block</div><span class="note">hover: “our logo foil blocked”</span></div><div class="f"><i>Eco build</i><div class="in">☐</div></div></div>
+</section>
+
+</body>
+</html>

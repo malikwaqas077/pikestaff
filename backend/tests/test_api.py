@@ -111,7 +111,7 @@ def test_HIS_01_saved_quote_stores_spec_versions_and_result(client):
     assert q["result"]["lines"]
 
 
-def test_HIS_02_reopen_gives_identical_total_after_rate_change(client):
+def test_HIS_02_HIS_04_reopen_unchanged_and_reprice_shows_the_difference(client):
     q = save(client, example(client))
     before = q["result"]["totals"]["subtotal_ex_vat"]
     v = change_rate(client, "worker_rate", "24.00")

@@ -58,6 +58,14 @@ def ensure_seeded(s: Session) -> None:
                 )
             )
     s.flush()
+    # Older demo databases have no approval thresholds. Offer them as a
+    # versioned draft so the existing rates stay intact until a human approves.
+    live = live_row(s, "rates")
+    keys = {r["key"] for r in live.payload["rates"]}
+    additions = [r.model_dump(mode="json", exclude_none=True) for r in seed_rates().rates if r.category == "approval" and r.key not in keys]
+    if additions and not any(any(r["category"] == "approval" for r in v.payload["rates"]) for v in list_versions(s, "rates") if v.version != live.version):
+        body = {**live.payload, "rates": [*live.payload["rates"], *additions]}
+        create_draft(s, "rates", "seed", "admin", body, "Review demo quote approval thresholds")
 
 
 def live_row(s: Session, kind: Kind) -> KnowledgeVersion:

@@ -15,12 +15,13 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from ..db import OverrideRecord, Quote, RuleSuggestion
+from ..db import Enquiry, OverrideRecord, Quote, RuleSuggestion
 from ..engine.models import Override, QuoteResult, QuoteSpec
 from ..engine.validate import RuleSetInvalid
 from ..seedload import SEED_DIR, example_spec, load_yaml
-from ..services import audit, impact, insights, intake, knowledge, pdf, quotes
-from ..services.llm import RateLimiter
+from ..services import approval, audit, impact, insights, intake, knowledge, pdf, quotes
+from ..services.capture import norm
+from ..services.llm import RateLimiter, ReplayLLM
 
 router = APIRouter(prefix="/api")
 
@@ -67,7 +68,7 @@ def guard(fn: Any, *a: Any, **kw: Any) -> Any:
         raise HTTPException(422, {"message": "The change failed validation", "errors": exc.errors}) from exc
     except knowledge.PermissionDenied as exc:
         raise HTTPException(403, str(exc)) from exc
-    except (knowledge.KnowledgeError, quotes.QuoteError) as exc:
+    except (knowledge.KnowledgeError, quotes.QuoteError, approval.ApprovalError) as exc:
         raise HTTPException(400, str(exc)) from exc
 
 
@@ -85,15 +86,27 @@ class PriceRequest(BaseModel):
     as_of: date | None = None
 
 
+class Origin(BaseModel):
+    source: Literal["email","phone","form","chat"]="email"
+    text: str = Field(min_length=1,max_length=20000)
+    id: int | None = None
+
+
 class SaveQuoteRequest(BaseModel):
+    origin: Origin | None = None
     spec: QuoteSpec
     overrides: list[Override] = Field(default_factory=list)
-    status: Literal["draft", "issued", "accepted", "lost"] | None = None
+    status: Literal["draft", "issued"] | None = None
 
 
 class StatusRequest(BaseModel):
     status: Literal["draft", "issued", "accepted", "lost"]
     lost_reason: str = ""
+
+
+class ApprovalDecisionRequest(BaseModel):
+    decision: Literal["approve", "reject", "send_back"]
+    note: str = Field(default="", max_length=1000)
 
 
 class NoteRequest(BaseModel):
@@ -110,8 +123,8 @@ class PayloadRequest(BaseModel):
     note: str | None = Field(default=None, max_length=1000)
 
 
-class IntakeRequest(BaseModel):
-    text: str = Field(min_length=1, max_length=20000)
+class IntakeRequest(Origin):
+    pass
 
 
 class GoldenRequest(BaseModel):
@@ -161,7 +174,8 @@ def get_example() -> dict[str, Any]:
 def _price_payload(s: Session, spec: QuoteSpec, result: QuoteResult, quote_id: int | None) -> dict[str, Any]:
     flags = insights.unusual_flags(s, spec, result, exclude_id=quote_id)
     similar = insights.similar_quotes(s, spec, int(result.derived.get("distinct_swatches", 0)), exclude_id=quote_id) if result.derived else []
-    return {"result": dump(result), "flags": flags, "similar": similar}
+    needs = approval.assess(s, spec, result, knowledge.live_rules(s), knowledge.live_rates(s), exclude_id=quote_id, flags=flags)
+    return {"result": dump(result), "flags": flags, "similar": similar, "approval_check": needs}
 
 
 @router.post("/price", tags=["configure"])
@@ -188,8 +202,9 @@ def _quote_summary(q: Quote) -> dict[str, Any]:
 def _quote_full(s: Session, q: Quote) -> dict[str, Any]:
     spec = quotes.spec_of(q)
     result = QuoteResult.model_validate(q.result)
-    return {**_quote_summary(q), "spec": q.spec, "overrides": q.overrides, "flag_reviews": q.flag_reviews or {},
-            **_price_payload(s, spec, result, q.id)}
+    original=s.scalar(select(Enquiry).where(Enquiry.quote_id==q.id))
+    return {**_quote_summary(q), "origin":{"source":original.source,"text":original.text} if original else None, "spec": q.spec, "overrides": q.overrides, "flag_reviews": q.flag_reviews or {},
+            "approval": q.approval or {}, "approved": approval.is_approved(q), **_price_payload(s, spec, result, q.id)}
 
 
 @router.get("/quotes", tags=["quotes"])
@@ -212,6 +227,18 @@ def list_quotes(
 @router.post("/quotes", tags=["quotes"], status_code=201)
 def create_quote(req: SaveQuoteRequest, s: SessionDep, actor: ActorDep) -> dict[str, Any]:
     q = guard(quotes.save_quote, s, req.spec, req.overrides, actor.user, actor.role, status=req.status)
+    if req.origin:
+        origin=req.origin
+        if origin.id is not None:
+            entry=s.get(Enquiry,origin.id)
+            if not entry or entry.quote_id or entry.text!=origin.text or entry.source!=origin.source:
+                raise HTTPException(409,"This enquiry changed or was already assigned.")
+        else:
+            entry=Enquiry(source=origin.source,text=origin.text)
+            s.add(entry)
+        entry.quote_id=q.id
+        s.flush()
+        audit.log(s,actor.user,actor.role,"enquiry_attached","quote",q.number,after={"source":entry.source,"id":entry.id})
     return _quote_full(s, q)
 
 
@@ -241,6 +268,30 @@ def change_status(quote_id: int, req: StatusRequest, s: SessionDep, actor: Actor
     return _quote_summary(q)
 
 
+@router.post("/quotes/{quote_id}/request-approval", tags=["approvals"])
+def request_approval(quote_id: int, req: NoteRequest, s: SessionDep, actor: ActorDep) -> dict[str, Any]:
+    """Send a flagged draft to a manager. Only quotes that need approval can be sent."""
+    q = guard(quotes.get_quote, s, quote_id)
+    guard(approval.request, s, q, actor.user, actor.role, req.note)
+    return _quote_full(s, q)
+
+
+@router.post("/quotes/{quote_id}/approval", tags=["approvals"])
+def decide_approval(quote_id: int, req: ApprovalDecisionRequest, s: SessionDep, actor: ActorDep) -> dict[str, Any]:
+    """Approve, reject (with a reason) or send back (with a comment). The quote's author cannot decide."""
+    q = guard(quotes.get_quote, s, quote_id)
+    guard(approval.decide, s, q, req.decision, actor.user, actor.role, req.note)
+    return _quote_full(s, q)
+
+
+@router.get("/approvals/quotes", tags=["approvals"])
+def quotes_waiting(s: SessionDep) -> dict[str, Any]:
+    """Quotes waiting for a manager, with the reasons they were flagged, plus recent decisions."""
+    def item(q: Quote) -> dict[str, Any]:
+        return {**_quote_summary(q), "approval": q.approval or {}}
+    return {"waiting": [item(q) for q in approval.waiting(s)], "recent": [item(q) for q in approval.recently_decided(s)]}
+
+
 @router.get("/quotes/{quote_id}/reproduce", tags=["quotes"])
 def reproduce(quote_id: int, s: SessionDep) -> dict[str, Any]:
     """Recalculate with the quote's original rule and rate versions (HIS-02)."""
@@ -268,6 +319,10 @@ def quote_pdf(quote_id: int, s: SessionDep, view: Literal["internal", "customer"
     result = QuoteResult.model_validate(q.result)
     if not result.ok:
         raise HTTPException(400, "a blocked quote has no PDF")
+    if view == "customer" and q.status not in ("issued", "accepted", "lost"):
+        if q.created_by == "customer.chat":
+            raise HTTPException(400,"Issue this quote before sharing the customer PDF.")
+        guard(approval.check_can_issue, s, q)
     data = pdf.render(q.number, q.status, quotes.spec_of(q), result, knowledge.rules_at(s, q.rules_version), view)
     return Response(data, media_type="application/pdf",
                     headers={"Content-Disposition": f'inline; filename="{q.number}-{view}.pdf"'})
@@ -522,8 +577,11 @@ def load_yaml_list(path: Any) -> list[dict[str, Any]]:
 
 @router.post("/intake", tags=["ai"])
 def intake_extract(req: IntakeRequest, request: Request, s: SessionDep, actor: ActorDep) -> dict[str, Any]:
-    """Email to draft spec (AI-01). The designer must confirm before pricing."""
+    """Enquiry to draft spec (AI-01). The designer must confirm before pricing."""
     llm = request.app.state.llm
+    if llm is None and norm(req.text) in {norm(e["text"]) for e in intake_samples()}:
+        # Offline demo only: the synthetic samples have stored answers, labelled as replay.
+        llm = ReplayLLM()
     if llm is None:
         return {"available": False, "message": "AI intake unavailable, please fill the form."}
     limiter: RateLimiter = request.app.state.ai_limiter
@@ -532,8 +590,9 @@ def intake_extract(req: IntakeRequest, request: Request, s: SessionDep, actor: A
     if not ok:
         return {"available": False, "message": why}
     out = intake.extract_spec(req.text, knowledge.live_rules(s), llm)
+    intake.verify_material_prices(req.text, out)
     audit.log(s, actor.user, actor.role, "ai_intake", "intake", "-", None,
-              {"fields": sorted(out.get("fields", {}).keys()), "dropped": len(out.get("dropped", []))}, "email text not stored")
+              {"model":llm.name,"prompt":"intake-v1","source":req.source,"fields": sorted(out.get("fields", {}).keys()), "dropped": len(out.get("dropped", []))}, req.source+" text not stored")
     return out
 
 

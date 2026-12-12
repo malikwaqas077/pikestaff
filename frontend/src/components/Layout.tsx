@@ -9,6 +9,7 @@ const NAV = [
   { to: '/quotes', label: 'History', icon: History },
   { to: '/admin/rates', label: 'Rates', icon: SlidersHorizontal },
   { to: '/admin/rules', label: 'Rules', icon: ListChecks },
+  { to: '/capture', label: 'Capture knowledge', icon: BookOpen },
   { to: '/approvals', label: 'Approvals', icon: ClipboardCheck },
   { to: '/insights', label: 'Insights', icon: Lightbulb },
   { to: '/audit', label: 'Audit', icon: FileClock },
@@ -22,16 +23,16 @@ export function Layout() {
         Skip to content
       </a>
       <header className="sticky top-0 z-30 border-b border-thread bg-paper/95 backdrop-blur">
-        <div className="mx-auto flex max-w-[1500px] items-center gap-4 px-4 py-2">
+        <div className="mx-auto flex max-w-[1500px] flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2 lg:flex-nowrap">
           <div className="flex items-center gap-2.5">
             <img src="./favicon.svg" alt="" className="h-8 w-8" />
             <div className="leading-tight">
               <div className="font-serif text-[17px] font-semibold tracking-tight">Pike Quote Builder</div>
-              <div className="text-[11px] text-ink-soft">Configure · price · quote sample books</div>
+              <div className="hidden text-[11px] text-ink-soft sm:block">Configure · price · quote sample books</div>
             </div>
           </div>
-          <nav aria-label="Main" className="ml-4 flex flex-1 items-center gap-0.5 overflow-x-auto">
-            {NAV.map(({ to, label, icon: Icon, end }) => (
+          <nav aria-label="Main" className="order-last -mx-1 flex w-full items-center gap-0.5 overflow-x-auto lg:order-none lg:mx-0 lg:ml-4 lg:w-auto lg:flex-1">
+            {NAV.filter(item => item.to !== '/capture' || user?.role === 'admin').map(({ to, label, icon: Icon, end }) => (
               <NavLink
                 key={to}
                 to={to}
@@ -45,9 +46,9 @@ export function Layout() {
               </NavLink>
             ))}
           </nav>
-          <div className="flex items-center gap-2">
+          <div className="ml-auto flex items-center gap-2">
             {meta && (
-              <Badge tone="neutral" title="Live versions of the rule set and rate set">
+              <Badge tone="neutral" title="Live versions of the rule set and rate set" className="hidden sm:inline-flex">
                 <Scale size={12} aria-hidden /> rules v{meta.rules_version} · rates v{meta.rates_version}
               </Badge>
             )}
@@ -69,7 +70,7 @@ export function Layout() {
           </div>
         </div>
         <div className="border-t border-linen bg-[#f5efe5] px-4 py-1 text-center text-[11.5px] text-ink-soft">
-          Prototype for the University of Suffolk × Pike Textiles KTP. All costs are estimates, all history is <strong>synthetic demo data</strong>, and demo users are not real logins.
+          <a href="./demo" className="mr-3 font-semibold underline">Guided demo</a> Prototype for the University of Suffolk × Pike Textiles KTP. All costs are estimates, all history is <strong>synthetic demo data</strong>, and demo users are not real logins.
         </div>
       </header>
       <main id="main" className="mx-auto max-w-[1500px] px-4 py-5">
