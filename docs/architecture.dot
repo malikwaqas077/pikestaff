@@ -1,7 +1,7 @@
 // Source for architecture.png. Render: dot -Tpng -Gdpi=160 architecture.dot -o architecture.png
 digraph PikeQuote {
   graph [rankdir=TB, fontname="Helvetica", fontsize=13, bgcolor="#faf7f2", pad=0.4, nodesep=0.35, ranksep=0.5, newrank=true, compound=true,
-         label=<<b>Pike Quote Builder: layered architecture</b><br/><font point-size="10">Rules and rates are versioned data. The UI holds no pricing logic. The engine has no I/O.</font>>, labelloc=t];
+         label=<<b>Pikestaff: layered architecture</b><br/><font point-size="10">Rules and rates are versioned data. The UI holds no pricing logic. The engine has no I/O.</font>>, labelloc=t];
   node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, fillcolor="white", color="#1f2a44", penwidth=1.2, margin="0.18,0.08"];
   edge  [fontname="Helvetica", fontsize=9, color="#3b4766", fontcolor="#3b4766", arrowsize=0.7];
 

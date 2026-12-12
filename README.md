@@ -1,4 +1,6 @@
-# Pike Quote Builder
+# Pikestaff
+
+*Quote builder for Pike Textiles. The name comes from "plain as a pikestaff": every price it gives can be traced, line by line, to a rate or a rule.*
 
 A configure-price-quote tool for Pike Textiles sample books, built as the technical task for the University of Suffolk KTP (ref 4856). A designer specifies a set of swatches for a sample book. The app prices it from materials, time and a set of rules, shows where every line came from, and keeps those rules and rates as versioned data rather than as code in the screen.
 

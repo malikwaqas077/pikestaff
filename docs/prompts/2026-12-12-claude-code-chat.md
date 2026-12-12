@@ -24,3 +24,11 @@ Working directory: `pike-ktp/pike-quote`.
 - Every chat question now has buttons, and the date question has quick picks and a date picker. New questions: per-fabric kind and colourways, fabric weight, fabric supply, edge finish, eco build, cover, cover branding, postcode, name, company, email and notes. There is a progress bar, and the rules are checked as soon as the specification is complete.
 - Website requests now show in a "New requests" counter in the staff header, with a review banner on the quote, a History filter and badge, and an audit entry when they are reviewed. Private customers are listed under their own name.
 - Rules page: describe a rule in plain English, the AI drafts it, the engine reads it back and tries it on saved quotes, and the admin confirms, corrects or discards it. The staff header was tightened so every menu item fits.
+
+### 9
+
+> can we name qoute builder, proper
+
+> i mean to say this suggest me some proper name which are easy to remmeber and we will not keeping saying this generic name pike quote builder
+
+> go for pikestaff

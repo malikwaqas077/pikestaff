@@ -339,7 +339,7 @@ def export_yaml(s: Session, kind: Kind, version: int) -> str:
     row = get_row(s, kind, version)
     data = dict(row.payload)
     data["version"] = row.version
-    header = f"# Pike quote builder {kind} set v{row.version} ({row.status})\n"
+    header = f"# Pikestaff {kind} set v{row.version} ({row.status})\n"
     return header + yaml.safe_dump(data, sort_keys=False, allow_unicode=True)
 
 

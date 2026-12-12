@@ -28,8 +28,8 @@ export function Layout() {
           <div className="flex items-center gap-2.5">
             <img src="./brand/pike-logo.png" alt="Pike Textiles" className="h-10 w-auto" />
             <div className="border-l border-thread pl-2.5 leading-tight">
-              <div className="text-[16px] font-medium text-teal">Quote Builder</div>
-              <div className="hidden text-[11px] text-ink-soft min-[1800px]:block">Configure · price · quote sample books</div>
+              <div className="whitespace-nowrap text-[19px] font-bold tracking-tight text-ink">Pike<span className="text-teal">staff</span></div>
+              <div className="whitespace-nowrap text-[11px] text-ink-soft">Quote builder</div>
             </div>
           </div>
           <nav aria-label="Main" className="order-last -mx-1 flex w-full items-center gap-0.5 overflow-x-auto min-[1340px]:order-none min-[1340px]:mx-0 min-[1340px]:ml-4 min-[1340px]:w-auto min-[1340px]:flex-1">

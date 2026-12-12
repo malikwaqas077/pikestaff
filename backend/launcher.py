@@ -34,7 +34,7 @@ def main() -> None:
     from app.main import create_app
 
     app = create_app()
-    print("Pike Quote Builder (prototype). All costs are estimates and all history is synthetic demo data.")
+    print("Pikestaff, quote builder for Pike Textiles (prototype). All costs are estimates and all history is synthetic demo data.")
     print(f"Data folder: {os.environ['PIKE_DATA_DIR']}")
     print(f"Open {url} . Close this window to stop.")
     if "--no-browser" not in sys.argv:

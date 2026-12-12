@@ -1,4 +1,4 @@
-# Pike Textiles quote builder: seed rule set (v1)
+# Pikestaff: seed rule set (v1)
 #
 # Configuration knowledge lives here, not in code: the option lists the
 # configure form shows, and the rules that constrain, warn about and modify a

@@ -41,7 +41,7 @@ def render(number: str, status: str, spec: QuoteSpec, result: QuoteResult, rules
     t = result.totals
     buf = BytesIO()
     doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm, topMargin=16 * mm, bottomMargin=16 * mm,
-                            title=f"Quote {number}", author="Pike Textiles quote builder (prototype)")
+                            title=f"Quote {number}", author="Pikestaff, Pike Textiles quote builder (prototype)")
     ss = getSampleStyleSheet()
     h1 = ParagraphStyle("h1", parent=ss["Heading1"], textColor=INK, fontSize=18, spaceAfter=2)
     h2 = ParagraphStyle("h2", parent=ss["Heading2"], textColor=INK, fontSize=11.5, spaceBefore=10, spaceAfter=4)

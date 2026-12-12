@@ -45,7 +45,7 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None | str = "
         yield
 
     app = FastAPI(
-        title="Pike Textiles quote builder API",
+        title="Pikestaff API (Pike Textiles quote builder)",
         version="0.1.0",
         description=(
             "Configure-price-quote prototype for Pike Textiles sample books (University of Suffolk KTP technical task). "
