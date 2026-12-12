@@ -26,9 +26,9 @@ export function Layout() {
       <header className="sticky top-0 z-30 border-b border-thread bg-paper/95 backdrop-blur">
         <div className="mx-auto flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2 min-[1340px]:flex-nowrap">
           <div className="flex items-center gap-2.5">
-            <img src="./favicon.svg" alt="" className="h-8 w-8" />
-            <div className="leading-tight">
-              <div className="font-serif text-[17px] font-semibold tracking-tight">Pike Quote Builder</div>
+            <img src="./brand/pike-logo.png" alt="Pike Textiles" className="h-10 w-auto" />
+            <div className="border-l border-thread pl-2.5 leading-tight">
+              <div className="text-[16px] font-medium text-teal">Quote Builder</div>
               <div className="hidden text-[11px] text-ink-soft min-[1800px]:block">Configure · price · quote sample books</div>
             </div>
           </div>
@@ -71,8 +71,8 @@ export function Layout() {
             </label>
           </div>
         </div>
-        <div className="border-t border-linen bg-[#f5efe5] px-4 py-1 text-center text-[11.5px] text-ink-soft">
-          <a href="./demo" className="mr-3 font-semibold underline">Guided demo</a> Prototype for the University of Suffolk × Pike Textiles KTP. All costs are estimates, all history is <strong>synthetic demo data</strong>, and demo users are not real logins.
+        <div className="border-t border-linen bg-[#e6f0f1] px-4 py-1 text-center text-[11.5px] text-ink-soft">
+          <a href="./demo" className="mr-3 font-semibold underline">Guided demo</a> Prototype for the University of Suffolk × Pike Textiles KTP. All costs are estimates, all history is <strong>synthetic demo data</strong>, and demo users are not real logins. The Pike Textiles name and logo belong to Pike Textiles and are used here only for this interview prototype.
         </div>
       </header>
       <main id="main" className="mx-auto max-w-[1500px] px-4 py-5">

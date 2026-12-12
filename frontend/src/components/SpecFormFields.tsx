@@ -71,9 +71,9 @@ function Toggle({ field, label, hint, register, ai }: { field: keyof SpecForm; l
   return (
     <label
       title={hint}
-      className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-thread bg-white py-1.5 pr-3.5 pl-3 text-[13px] font-medium transition-colors hover:bg-linen/60 has-[:checked]:border-clay/50 has-[:checked]:bg-[#fbf5ee] has-[:checked]:text-clay has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-clay"
+      className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-thread bg-white py-1.5 pr-3.5 pl-3 text-[13px] font-medium transition-colors hover:bg-linen/60 has-[:checked]:border-clay/50 has-[:checked]:bg-[#eef6ea] has-[:checked]:text-clay has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-clay"
     >
-      <input type="checkbox" {...register(field)} aria-describedby={hintId} className="h-3.5 w-3.5 accent-[#8a5a2b] focus-visible:outline-none" />
+      <input type="checkbox" {...register(field)} aria-describedby={hintId} className="h-3.5 w-3.5 accent-[#3d7020] focus-visible:outline-none" />
       <span>{label}</span>
       <span id={hintId} className="sr-only">
         {hint}

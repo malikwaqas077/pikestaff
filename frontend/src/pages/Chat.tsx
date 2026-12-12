@@ -3,6 +3,7 @@ import {useEffect, useRef, useState} from 'react'
 import {post} from '../api/client'
 import {Button} from '../components/ui'
 import {useSession} from '../lib/session'
+import {BrandCredit, CustomerBrand} from '../components/CustomerBrand'
 
 type Fields=Record<string,unknown>
 type Choice={label:string;value:string}
@@ -94,8 +95,9 @@ export function Chat(){
   const showOptions=!busy&&!result.sent
 
   return <main className="mx-auto grid max-w-5xl gap-5 p-4 sm:p-6 lg:grid-cols-[1fr_300px]">
-    <header className="lg:col-span-2">
-      <h1 className="font-serif text-3xl font-semibold">Pike Textiles · Sample book request</h1>
+    <header className="grid gap-3 lg:col-span-2">
+      <CustomerBrand/>
+      <h1 className="font-serif text-2xl font-medium text-teal">Sample book request</h1>
       <p className="mt-1 text-sm text-ink-soft">
         Synthetic demo: please use fictional details. {meta?.ai_available?'Replies are written by an AI assistant. Prices are only ever set by our team.':'AI is unavailable, so this is a guided chat.'}
       </p>
@@ -104,7 +106,7 @@ export function Chat(){
     <section className="flex h-[calc(100dvh-8.5rem)] min-h-[480px] min-w-0 flex-col overflow-hidden rounded-2xl border border-thread bg-white shadow-sm" aria-label="Chat">
       <div className="border-b border-thread bg-linen/60 px-4 py-3">
         <div className="flex items-center gap-3">
-          <span aria-hidden className="grid h-9 w-9 place-items-center rounded-full bg-ink font-serif text-white">P</span>
+          <span aria-hidden className="grid h-9 w-9 place-items-center rounded-full bg-white ring-1 ring-thread"><img src="./brand/pike-mark.png" alt="" className="h-6 w-6"/></span>
           <div className="flex-1 leading-tight"><p className="font-semibold">Pike sampling assistant</p>
             <p className="text-xs text-ink-soft">{busy?'typing…':result.sent?'Request sent':'Usually replies in a few seconds'}</p></div>
           {progress&&!result.sent&&<span className="text-xs text-ink-soft">{result.ready?'All done':`${progress.done} of ${progress.total}`}</span>}
@@ -182,6 +184,7 @@ export function Chat(){
           <a className="inline-flex h-8 items-center rounded-md px-2.5 text-[13px] underline" href="./contact">Use the enquiry form</a>
         </div>
       </section>
+      <BrandCredit/>
     </aside>
   </main>
 }

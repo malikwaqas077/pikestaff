@@ -80,7 +80,7 @@ export function NewRequests() {
         aria-expanded={open}
         className={clsx(
           'flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-[13px] font-medium',
-          count ? 'border-clay bg-clay text-white hover:bg-[#744a22]' : 'border-thread bg-white text-ink-soft hover:bg-linen',
+          count ? 'border-clay bg-clay text-white hover:bg-[#2f5a18]' : 'border-thread bg-white text-ink-soft hover:bg-linen',
         )}
       >
         <Inbox size={15} aria-hidden />

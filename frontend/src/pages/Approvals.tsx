@@ -97,7 +97,7 @@ function ImpactView({ rep }: { rep: ImpactReport }) {
         <Stat label="Golden quotes hit" value={rep.golden_changed.length} tone={rep.golden_changed.length ? 'alert' : 'ok'} sub="reference quotes" />
       </div>
       {rep.golden_changed.length > 0 && (
-        <div role="alert" className="rounded-md border border-clay/30 bg-[#fbf5ee] px-3 py-2 text-[13px]">
+        <div role="alert" className="rounded-md border border-clay/30 bg-[#eef6ea] px-3 py-2 text-[13px]">
           <strong className="text-clay">Golden quotes would change.</strong> These are reference quotes Pike has confirmed by hand. Check that the new figures are what you intend before approving.
         </div>
       )}

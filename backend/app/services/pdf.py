@@ -13,14 +13,17 @@ from reportlab.lib.enums import TA_RIGHT
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
-from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from reportlab.platypus import Image, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 from ..engine.models import QuoteResult, QuoteSpec, RuleSet
+from ..seedload import SEED_DIR
 
-INK = colors.HexColor("#1f2a44")
-ACCENT = colors.HexColor("#8a5a2b")
-MUTED = colors.HexColor("#6b7280")
-LINE = colors.HexColor("#d9d4cc")
+# Pike Textiles brand colours, from the logo.
+INK = colors.HexColor("#0e4a5c")
+ACCENT = colors.HexColor("#12627a")
+MUTED = colors.HexColor("#5b6b70")
+LINE = colors.HexColor("#c9dde0")
+LOGO = SEED_DIR / "brand" / "pike-logo.png"
 
 CATEGORY_LABEL = {
     "materials": "Materials", "labour": "Labour", "machine": "Machine time", "setup": "Setup",
@@ -51,7 +54,13 @@ def render(number: str, status: str, spec: QuoteSpec, result: QuoteResult, rules
         return o.label if o else key
 
     story: list[Any] = []
-    story.append(Paragraph("Pike Textiles", ParagraphStyle("brand", parent=body, textColor=ACCENT, fontSize=10, fontName="Helvetica-Bold")))
+    if LOGO.exists():
+        logo = Image(str(LOGO), width=32 * mm, height=32 * mm * 142 / 200)
+        logo.hAlign = "LEFT"
+        story.append(logo)
+        story.append(Spacer(1, 4))
+    else:
+        story.append(Paragraph("Pike Textiles", ParagraphStyle("brand", parent=body, textColor=ACCENT, fontSize=10, fontName="Helvetica-Bold")))
     title = "Quotation" if view == "customer" else "Quotation: internal costing"
     story.append(Paragraph(f"{title} {number}", h1))
     story.append(Paragraph(
@@ -121,14 +130,15 @@ def render(number: str, status: str, spec: QuoteSpec, result: QuoteResult, rules
     story.append(Spacer(1, 6))
     tt = Table([[Paragraph(a, body), Paragraph(f"<b>{b}</b>" if "Total inc" in a else b, right)] for a, b in totals], colWidths=[120 * mm, 54 * mm])
     tt.setStyle(TableStyle([("LINEABOVE", (0, 0), (-1, 0), 0.6, INK), ("LINEBELOW", (0, -2), (-1, -2), 0.6, INK),
-                            ("BACKGROUND", (0, -2), (-1, -2), colors.HexColor("#f4efe8"))]))
+                            ("BACKGROUND", (0, -2), (-1, -2), colors.HexColor("#e6f0f1"))]))
     story.append(tt)
     if result.lead_time:
         story.append(Spacer(1, 6))
         story.append(Paragraph(f"Estimated lead time: {result.lead_time.lead_time_days} working days from order.", body))
     story.append(Spacer(1, 10))
     story.append(Paragraph(
-        "Prototype output for the University of Suffolk and Pike Textiles KTP technical task. All costs are estimates and all "
+        "Prototype output for the University of Suffolk and Pike Textiles KTP technical task. The Pike Textiles name and logo belong "
+        "to Pike Textiles and are used only for this prototype. All costs are estimates and all "
         "customer data is synthetic. Not a real offer.", small))
     doc.build(story)
     return buf.getvalue()

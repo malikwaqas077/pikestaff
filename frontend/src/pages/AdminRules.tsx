@@ -485,7 +485,7 @@ export function AdminRules() {
             const changed = orig.get(r.id) !== JSON.stringify({ ...r, version: undefined })
             const isNew = !orig.has(r.id)
             return (
-              <li key={r.id} className={clsx('flex items-start gap-3 px-4 py-2.5', changed && 'bg-[#fbf5ee]', r.enabled === false && 'opacity-55')}>
+              <li key={r.id} className={clsx('flex items-start gap-3 px-4 py-2.5', changed && 'bg-[#eef6ea]', r.enabled === false && 'opacity-55')}>
                 <span className="mt-0.5 w-16 shrink-0 font-mono text-[12px] font-semibold">{r.id}</span>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">

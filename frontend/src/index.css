@@ -1,19 +1,25 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/inter';
-@import '@fontsource-variable/fraunces';
+@import '@fontsource/ubuntu/400.css';
+@import '@fontsource/ubuntu/500.css';
+@import '@fontsource/ubuntu/700.css';
 
 @theme {
-  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-serif: 'Fraunces Variable', ui-serif, Georgia, serif;
-  --color-ink: #1f2a44;
-  --color-ink-soft: #3b4766;
-  --color-paper: #faf7f2;
-  --color-linen: #efe8dc;
-  --color-thread: #d9d0c1;
-  --color-clay: #8a5a2b;
-  --color-clay-soft: #c9884a;
-  --color-moss: #4f6b3a;
-  --color-moss-soft: #e5ecdc;
+  /* Pike Textiles brand: Ubuntu type, deep teal and green from the logo (pike-textiles.com). */
+  --font-sans: 'Ubuntu', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Ubuntu', ui-sans-serif, system-ui, sans-serif;
+  --font-num: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-ink: #0e4a5c;
+  --color-ink-soft: #3c5f6b;
+  --color-paper: #f5f9f9;
+  --color-linen: #e6f0f1;
+  --color-thread: #c9dde0;
+  --color-clay: #3d7020;
+  --color-clay-soft: #8ec656;
+  --color-teal: #12627a;
+  --color-teal-light: #71bec1;
+  --color-moss: #1f6f5c;
+  --color-moss-soft: #e0f0eb;
   --color-amber-ai: #8a5a00;
   --color-alert: #b3261e;
   --color-alert-soft: #fbe9e7;
@@ -25,11 +31,13 @@
 
 html { background: var(--color-paper); color: var(--color-ink); }
 body { font-family: var(--font-sans); font-feature-settings: 'tnum' 1, 'cv11' 1; }
-.font-serif { font-variation-settings: 'SOFT' 50, 'WONK' 0; }
+.font-serif { letter-spacing: -0.01em; }
+/* Inter keeps tabular figures, so money columns line up. */
+.num, table { font-family: var(--font-num); }
 .num { font-variant-numeric: tabular-nums; }
 :focus-visible { outline: 2px solid var(--color-clay); outline-offset: 2px; border-radius: 4px; }
 .weave {
   background-image:
-    repeating-linear-gradient(45deg, rgba(31,42,68,0.025) 0 2px, transparent 2px 6px),
-    repeating-linear-gradient(-45deg, rgba(138,90,43,0.025) 0 2px, transparent 2px 6px);
+    repeating-linear-gradient(45deg, rgba(14,74,92,0.025) 0 2px, transparent 2px 6px),
+    repeating-linear-gradient(-45deg, rgba(61,112,32,0.025) 0 2px, transparent 2px 6px);
 }

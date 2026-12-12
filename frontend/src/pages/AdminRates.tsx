@@ -79,7 +79,7 @@ export function AdminRates() {
                     const changed = orig.get(r.key) !== r.value
                     const bad = outOfRange(r)
                     return (
-                      <tr key={r.key} className={`border-b border-linen/60 last:border-0 ${changed ? 'bg-[#fbf5ee]' : ''}`}>
+                      <tr key={r.key} className={`border-b border-linen/60 last:border-0 ${changed ? 'bg-[#eef6ea]' : ''}`}>
                         <td className="py-1.5 pl-4">
                           <div className="font-medium">{r.label}</div>
                           <div className="font-mono text-[11px] text-ink-soft">{r.key}</div>

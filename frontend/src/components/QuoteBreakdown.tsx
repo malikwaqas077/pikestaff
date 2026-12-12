@@ -24,7 +24,7 @@ function SourceChips({ sources }: { sources: Source[] }) {
           title={sourceText(s)}
           className={clsx(
             'rounded px-1 py-px font-mono text-[10.5px] ring-1',
-            s.kind === 'rule' ? 'bg-info-soft text-info ring-info/20' : s.kind === 'override' ? 'bg-[#f4e7d8] text-clay ring-clay/20' : 'bg-paper text-ink-soft ring-thread',
+            s.kind === 'rule' ? 'bg-info-soft text-info ring-info/20' : s.kind === 'override' ? 'bg-[#e3efe0] text-clay ring-clay/20' : 'bg-paper text-ink-soft ring-thread',
           )}
         >
           {s.kind === 'rule' || s.kind === 'override' ? s.id : `${s.id}${s.version ? ` v${s.version}` : ''}`}
@@ -193,14 +193,14 @@ export function PriceTable({
             <button
               type="button"
               onClick={() => onOverride({ target: 'margin_pct', label: 'Margin %', current: dec(t.margin_pct), unit: 'pct' })}
-              className={clsx('rounded-md px-2 py-1 text-[12px] font-medium ring-1', ovTargets.has('margin_pct') ? 'bg-[#f4e7d8] text-clay ring-clay/30' : 'text-ink-soft ring-thread hover:bg-linen')}
+              className={clsx('rounded-md px-2 py-1 text-[12px] font-medium ring-1', ovTargets.has('margin_pct') ? 'bg-[#e3efe0] text-clay ring-clay/30' : 'text-ink-soft ring-thread hover:bg-linen')}
             >
               Override margin
             </button>
             <button
               type="button"
               onClick={() => onOverride({ target: 'total', label: 'Quote total', current: t.subtotal_ex_vat, unit: 'gbp' })}
-              className={clsx('rounded-md px-2 py-1 text-[12px] font-medium ring-1', ovTargets.has('total') ? 'bg-[#f4e7d8] text-clay ring-clay/30' : 'text-ink-soft ring-thread hover:bg-linen')}
+              className={clsx('rounded-md px-2 py-1 text-[12px] font-medium ring-1', ovTargets.has('total') ? 'bg-[#e3efe0] text-clay ring-clay/30' : 'text-ink-soft ring-thread hover:bg-linen')}
             >
               Override total
             </button>

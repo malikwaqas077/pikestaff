@@ -379,7 +379,7 @@ export function Configure() {
           {result && !aiPending && <QuoteSummary result={result} pending={pending} />}
           {result && !aiPending && specJson && !pending && specJson===debounced && <Alternatives key={specJson} spec={JSON.parse(specJson)} blocked={!result.ok} apply={readOnly?undefined:next=>{reset(fromSpec(next),{keepDefaultValues:true});setTouched(true);setOverrides([])}}/>}
           {overrides.length > 0 && (
-            <div className="rounded-lg border border-clay/30 bg-[#fbf5ee] px-3 py-2 text-[12.5px]">
+            <div className="rounded-lg border border-clay/30 bg-[#eef6ea] px-3 py-2 text-[12.5px]">
               <strong className="text-clay">{overrides.length} override{overrides.length > 1 ? 's' : ''}</strong>
               <ul className="mt-1 flex flex-col gap-0.5">
                 {overrides.map((o) => (
@@ -581,7 +581,7 @@ function WebRequestBanner({ origin, status }: { origin: Origin; status: string }
       </p>
     )
   return (
-    <div role="status" className="flex flex-wrap items-center gap-3 rounded-xl border border-clay/50 bg-[#fbf3ea] px-4 py-3 text-[13px]">
+    <div role="status" className="flex flex-wrap items-center gap-3 rounded-xl border border-clay/50 bg-[#eef6ea] px-4 py-3 text-[13px]">
       <span className="rounded-full bg-clay px-2 py-0.5 text-[11.5px] font-semibold text-white">New request</span>
       <span>
         From the {channel}, received {when(origin.received)}.{' '}

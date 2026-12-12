@@ -21,7 +21,7 @@ const OUTCOME = [
   { key: 'draft', label: 'Draft', colour: '#d9a21b' },
 ]
 const SINGLE = '#2f6fb5'
-const AXIS = { fontSize: 11.5, fill: '#3b4766' }
+const AXIS = { fontSize: 11.5, fill: '#3c5f6b' }
 
 function median(xs: number[]) {
   const s = [...xs].sort((a, b) => a - b)
@@ -227,8 +227,8 @@ export function Insights() {
             <div className="h-64" role="img" aria-label="Stacked bar chart of quotes per month by outcome. Use the Table button for the numbers.">
               <ResponsiveContainer>
                 <BarChart data={monthly} margin={{ top: 4, right: 4, bottom: 0, left: -18 }} barCategoryGap="22%">
-                  <CartesianGrid vertical={false} stroke="#efe8dc" />
-                  <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={{ stroke: '#d9d0c1' }} />
+                  <CartesianGrid vertical={false} stroke="#e6f0f1" />
+                  <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={{ stroke: '#c9dde0' }} />
                   <YAxis tick={AXIS} tickLine={false} axisLine={false} allowDecimals={false} />
                   <Tooltip content={<TipBox />} cursor={{ fill: 'rgba(31,42,68,0.05)' }} />
                                     {OUTCOME.map((o, i) => (
@@ -258,11 +258,11 @@ export function Insights() {
               <div className="h-64" role="img" aria-label={byReason.map((r) => `${r.reason}: median ${r.median}% over ${r.n} overrides`).join('; ')}>
                 <ResponsiveContainer>
                   <BarChart data={byReason} layout="vertical" margin={{ top: 4, right: 40, bottom: 0, left: 8 }}>
-                    <CartesianGrid horizontal={false} stroke="#efe8dc" />
-                    <XAxis type="number" tick={AXIS} tickLine={false} axisLine={{ stroke: '#d9d0c1' }} unit="%" />
+                    <CartesianGrid horizontal={false} stroke="#e6f0f1" />
+                    <XAxis type="number" tick={AXIS} tickLine={false} axisLine={{ stroke: '#c9dde0' }} unit="%" />
                     <YAxis type="category" dataKey="reason" tick={AXIS} tickLine={false} axisLine={false} width={160} />
                     <Tooltip content={<TipBox />} cursor={{ fill: 'rgba(31,42,68,0.05)' }} />
-                    <Bar dataKey="median" isAnimationActive={false} name="Median change" unit="%" barSize={14} radius={[0, 4, 4, 0]} label={{ position: 'right', fontSize: 11.5, fill: '#1f2a44', formatter: (v: any) => `${v}%` }}>
+                    <Bar dataKey="median" isAnimationActive={false} name="Median change" unit="%" barSize={14} radius={[0, 4, 4, 0]} label={{ position: 'right', fontSize: 11.5, fill: '#0e4a5c', formatter: (v: any) => `${v}%` }}>
                       {byReason.map((r) => (
                         <Cell key={r.reason} fill={SINGLE} />
                       ))}
