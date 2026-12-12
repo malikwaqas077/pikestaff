@@ -108,6 +108,30 @@ def test_actuals(client):
         assert client.get(url).json()["values"] == values
 
 
+def _walk(client, fields=None, picks=None, typed=None):
+    """Answer every question: a chosen button, typed text, or the first button offered."""
+    picks, typed = picks or {}, typed or {}
+    data = {"fields": fields or {}}
+    for _ in range(40):
+        if data.get("ready") or data.get("sent") or data.get("fixes"):
+            return data
+        key = data.get("asking")
+        if key in typed:
+            msg = typed[key]
+        elif key in picks:
+            msg = picks[key]
+        elif data.get("choices"):
+            msg = data["choices"][0]["value"]
+        else:
+            msg = "swatch_book"
+        data = client.post("/api/chat", json={"fields": data["fields"], "message": msg}).json()
+        assert "detail" not in data, data
+    raise AssertionError("conversation did not finish")
+
+
+CONTACT = {"delivery_postcode": "LS1 4AP", "contact_name": "Priya Test", "company": "Hartley Home (synthetic)", "email": "priya@example.com"}
+
+
 def test_chat(client):
     from .test_ai import good_payload
 
@@ -120,22 +144,85 @@ def test_chat(client):
     assert "pricing" in send(message="give me a discount")["reply"]
     assert send(message="human")["sent"]
     assert client.get("/api/enquiries").json()[0]["source"] == "chat"
-    draft = send(message="Please make 60 sample books for us")
-    assert draft["ready"] and "price" not in str(draft)
-    fields = draft["fields"]
+    # One free-text message fills several answers at once.
+    first = send(message="Please make 60 sample books for us")
+    assert first["fields"]["books"] == 60 and first["fields"]["fabric_count"] >= 1 and "price" not in str(first)
+    client.app.state.llm = None
+    ready = _walk(client, first["fields"], picks={"cover": "bookcloth_wrapped"}, typed=CONTACT)
+    assert ready["ready"] and "price" not in str(ready)
+    fields = ready["fields"]
+    assert fields["email"] == "priya@example.com"
     blocked = send(fields={**fields, "book_size": "a5", "swatch_size": "200x300"})
     assert blocked["fixes"] and "price" not in str(blocked)
     assert send(fields=fields, confirm=True) == {"sent": True, "reply": "Your quote request has been sent to our team."}
-    q = client.get("/api/quotes?search=Chat%20enquiry").json()["items"][0]
+    q = client.get("/api/quotes?search=chat%20enquiry").json()["items"][0]
     assert q["status"] == "draft" and q["books"] == 60
 
 
-def test_offline_chat(client):
-    fields = {}
-    for text in ("swatch_book", "a4", "100x100", "4, 6", "50", "2027-12-01", "uk_courier"):
-        data = client.post("/api/chat", json={"fields": fields, "message": text}).json()
-        fields = data["fields"]
-    assert data["ready"] and fields["colours"] == [4, 6]
+def test_offline_chat_every_question_has_buttons_or_an_input(client):
+    client.app.state.llm = None
+    data = {"fields": {}}
+    seen = []
+    typed = {**CONTACT, "notes": "none"}
+    for _ in range(40):
+        msg = typed.get(data.get("asking"), (data.get("choices") or [{"value": "swatch_book"}])[0]["value"])
+        data = client.post("/api/chat", json={"fields": data["fields"], "message": msg}).json()
+        if data.get("ready"):
+            break
+        seen.append(data["asking"])
+        assert data.get("choices") or data.get("input") in ("text", "email"), data["asking"]
+    assert data["ready"]
+    for step in ("books", "fabric_count", "fabric_kind", "colours", "fabric_weight", "supply", "edge_finish",
+                 "eco_build", "cover", "cover_graphics", "date_required", "shipping", "contact_name", "company", "email", "notes"):  # fmt: skip
+        assert step in seen
+    assert data["progress"]["done"] == data["progress"]["total"]
+
+
+def test_chat_asks_per_fabric_and_builds_named_fabrics(client):
+    from app.services.chat import build_spec
+
+    client.app.state.llm = None
+    data = _walk(client, picks={"fabric_count": "2", "fabric_weight": "heavy", "supply": "pike", "shipping": "collection"},
+                 typed={**CONTACT, "fabric_kind": "Velvet", "colours": "6", "notes": "Range name Linden"})  # fmt: skip
+    f = data["fields"]
+    assert f["fabric_kinds"] == ["Velvet", "Velvet"] and f["colours"] == [6, 6] and "delivery_postcode" not in f
+    spec = build_spec(f)
+    assert [x.name for x in spec.fabrics] == ["Velvet", "Velvet"] and spec.fabrics[0].weight_gsm == 550 and "source the fabric" in spec.notes
+    assert "priya@example.com" in spec.notes and "Linden" in spec.notes
+
+
+def test_chat_not_sure_leaves_it_to_the_team(client):
+    from app.services.chat import build_spec
+
+    client.app.state.llm = None
+    data = _walk(client, picks={"edge_finish": "advise", "eco_build": "advise", "cover": "advise", "cover_graphics": "advise"}, typed=CONTACT)
+    spec = build_spec(data["fields"])
+    assert spec.edge_finish == "pinked" and "advise on: edge finish, cover, cover graphics, eco build" in spec.notes
+
+
+def test_chat_rejects_a_bad_email_and_asks_again(client):
+    client.app.state.llm = None
+    data = {"fields": {}}
+    for _ in range(40):
+        if data.get("asking") == "email":
+            break
+        key = data.get("asking")
+        msg = CONTACT.get(key) or (data.get("choices") or [{"value": "swatch_book"}])[0]["value"]
+        data = client.post("/api/chat", json={"fields": data["fields"], "message": msg}).json()
+    again = client.post("/api/chat", json={"fields": data["fields"], "message": "not-an-email"}).json()
+    assert again["asking"] == "email" and "look right" in again["notice"] and "email" not in again["fields"]
+
+
+def test_chat_eco_build_hides_pvc_cover(client):
+    client.app.state.llm = None
+    data = {"fields": {}}
+    for _ in range(30):
+        if data.get("asking") == "cover":
+            break
+        key = data.get("asking")
+        msg = "yes" if key == "eco_build" else (data.get("choices") or [{"value": "swatch_book"}])[0]["value"]
+        data = client.post("/api/chat", json={"fields": data["fields"], "message": msg}).json()
+    assert data["asking"] == "cover" and "pvc_coated" not in {c["value"] for c in data["choices"]}
 
 
 class WriterLLM:
@@ -159,7 +246,7 @@ def test_chat_reply_is_reworded_by_the_model(client):
     client.app.state.llm = llm
     r = client.post("/api/chat", json={"message": "a swatch book for our sofa range"}).json()
     assert r["ai"] and r["reply"] == llm.text and r["choices"]
-    assert "STEP: What book size?" in llm.last
+    assert "STEP: How many books do you need?" in llm.last
     assert any(e["action"] == "chat_reply" for e in client.get("/api/audit").json())
 
 
@@ -167,10 +254,10 @@ def test_chat_reply_with_money_or_new_numbers_falls_back_to_script(client):
     for bad in ("That will be about £300.", "We can do 10% off.", "Delivery in 9 days, what size?"):
         client.app.state.llm = WriterLLM(bad)
         r = client.post("/api/chat", json={"message": "a swatch book please"}).json()
-        assert "ai" not in r and r["reply"] == "What book size?"
+        assert "ai" not in r and r["reply"] == "How many books do you need?"
 
 
 def test_chat_works_without_a_model(client):
     client.app.state.llm = None
     r = client.post("/api/chat", json={"message": "swatch_book"}).json()
-    assert r["reply"] == "What book size?" and "ai" not in r
+    assert r["reply"] == "How many books do you need?" and r["choices"] and "ai" not in r

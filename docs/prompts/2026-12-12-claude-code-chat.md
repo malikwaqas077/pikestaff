@@ -8,8 +8,11 @@ Working directory: `pike-ktp/pike-quote`.
 2. "Ok tell me the end user chat bot where is it?"
 3. "Ok the chatbot is not very interactive and why don't we have real Claude API key used [API key redacted] i have created this one for you pike-ktp"
 
+4. "Okay, I have just done a chat, and I can see that it's not giving me option for some of the question it asks. For some other question, it does give me the options. So we just want to have it very attractive for the end user. So instead of just asking him to type, just give him an option where he can just select. I'm just going to paste that chat below. I want you to work out with it and add some more questions into it." (followed by a pasted transcript of a test conversation)
+
 ## What changed as a result
 
 - The API key was put in the service's environment file, outside the repository.
 - Live testing showed that the intake schema was rejected by the API: too many nullable fields, then too large a grammar. Stubbed tests had not caught this. The model now returns a flat list of found fields, which is normalised and checked by the same validator.
 - The customer chat was rebuilt as a real chat. The rules still decide every step. A fast model writes the reply text, which is checked before it is shown.
+- Every chat question now has buttons, and the date question has quick picks and a date picker. New questions: per-fabric kind and colourways, fabric weight, fabric supply, edge finish, eco build, cover, cover branding, postcode, name, company, email and notes. There is a progress bar, and the rules are checked as soon as the specification is complete.

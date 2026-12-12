@@ -52,9 +52,21 @@ test('chat',async()=>{
  show(<Chat/>)
  fireEvent.change(screen.getByLabelText('Your message'),{target:{value:'50 A4 swatch books, 100x100, 2 fabrics with 4 colours each, UK courier 2027-12-01'}})
  fireEvent.click(screen.getByText('Send'))
- fireEvent.click(await screen.findByText('Confirm and send request'))
+ // Answer every remaining question: the first option button, or typed text where there are none.
+ for(let i=0;i<30;i++){
+  await waitFor(()=>expect(screen.queryByLabelText('Assistant is typing')).toBeNull())
+  const confirm=screen.queryByText('Confirm and send request')
+  if(confirm){fireEvent.click(confirm);break}
+  const group=screen.queryByRole('group',{name:'Answer options'})
+  const box=screen.getByLabelText('Your message') as HTMLTextAreaElement
+  if(group&&!box.placeholder.includes('@')&&!/name|postcode/i.test(box.placeholder))fireEvent.click(group.querySelector('button')!)
+  else{
+   fireEvent.change(box,{target:{value:box.placeholder.includes('@')?'priya@example.com':/postcode/i.test(box.placeholder)?'LS1 4AP':'Priya Test'}})
+   fireEvent.click(screen.getByText('Send'))
+  }
+ }
  await screen.findByText(/Your quote request/, {}, {timeout:5000})
-})
+},20000)
 test('capture',async()=>{
  setApiUser('alex.admin')
  show(<Capture/>)
