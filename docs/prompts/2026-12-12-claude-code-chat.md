@@ -15,6 +15,7 @@ Working directory: `pike-ktp/pike-quote`.
 
 7. "when we add the rule should we not also give option to describe it in plain english and Ai will try to make the tentative rule itself and you will than confirm that this is correct or not ?"
 8. "can you please use pike real logo and everything"
+9. "can we name qoute builder, proper", then "i mean to say this suggest me some proper name which are easy to remmeber and we will not keeping saying this generic name pike quote builder", then "go for pikestaff"
 
 ## What changed as a result
 
@@ -24,11 +25,5 @@ Working directory: `pike-ktp/pike-quote`.
 - Every chat question now has buttons, and the date question has quick picks and a date picker. New questions: per-fabric kind and colourways, fabric weight, fabric supply, edge finish, eco build, cover, cover branding, postcode, name, company, email and notes. There is a progress bar, and the rules are checked as soon as the specification is complete.
 - Website requests now show in a "New requests" counter in the staff header, with a review banner on the quote, a History filter and badge, and an audit entry when they are reviewed. Private customers are listed under their own name.
 - Rules page: describe a rule in plain English, the AI drafts it, the engine reads it back and tries it on saved quotes, and the admin confirms, corrects or discards it. The staff header was tightened so every menu item fits.
-
-### 9
-
-> can we name qoute builder, proper
-
-> i mean to say this suggest me some proper name which are easy to remmeber and we will not keeping saying this generic name pike quote builder
-
-> go for pikestaff
+- Pike Textiles branding: logo, colours, Ubuntu font, favicon, and the quote PDF, with a credit line on customer pages.
+- The product was named Pikestaff, from "plain as a pikestaff", after Claude suggested several names.
