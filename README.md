@@ -1,22 +1,69 @@
 # Pikestaff
 
-*Quote builder for Pike Textiles. The name comes from "plain as a pikestaff": every price it gives can be traced, line by line, to a rate or a rule.*
+**A quote builder for Pike Textiles sample books.** The name comes from "plain as a pikestaff": every price it gives can be traced, line by line, to a rate or a rule.
 
-A configure-price-quote tool for Pike Textiles sample books, built as the technical task for the University of Suffolk KTP (ref 4856). A designer specifies a set of swatches for a sample book. The app prices it from materials, time and a set of rules, shows where every line came from, and keeps those rules and rates as versioned data rather than as code in the screen.
+Built by Waqas Ahmad as the technical task for the University of Suffolk × Pike Textiles Knowledge Transfer Partnership (ref 4856).
 
-All costs in the seed data are estimates. The past quotes, about 200 of them plus 10 hand-checked references, are synthetic. No real customer appears in the demo.
+| | |
+|---|---|
+| **Live app (staff)** | <https://waqas-thinkcentre-m91p.tail92ae0.ts.net/pikequote/> |
+| **Guided demo** | <https://waqas-thinkcentre-m91p.tail92ae0.ts.net/pikequote/demo> |
+| **Customer chat** | <https://waqas-thinkcentre-m91p.tail92ae0.ts.net/pikequote/chat> |
+| **Customer enquiry form** | <https://waqas-thinkcentre-m91p.tail92ae0.ts.net/pikequote/contact> |
+
+> All costs are estimates and all data is synthetic: about 200 past quotes plus 10 hand-checked reference quotes. No real customer appears anywhere. The Pike Textiles name and logo belong to Pike Textiles and are used only for this interview prototype.
+
+![Pikestaff quote screen, with the worked example priced](docs/screenshot-configure.png)
+
+## The problem it solves
+
+Quoting a sample book today depends on a few experienced people remembering how long things take, which fabrics cause trouble and what a fair margin is. Pikestaff turns that knowledge into **versioned rules and rates** that a deterministic engine applies the same way every time. Staff see where every line of a price came from. Changing a rule is a reviewed change, not an edit to code.
 
 The worked example loads on the first screen: a three-piece suite sample book, 50 books, 24 colourways. The engine prices it at **£1,330.55 ex VAT** (£26.61 a book).
 
-![Configure screen, with the example priced](docs/screenshot-configure.png)
+## What it does
 
-## Try it
+| Area | What you can do |
+|---|---|
+| **Quote** | Configure a book (type, size, swatches, fabrics, cover, binding, finish) and see it re-priced instantly, with a line-by-line breakdown, lead time, margin and the rules that fired. Issue a numbered quote with customer and internal PDFs. |
+| **Fix it for me** | When an order is impossible (an A5 book with a 200 × 300 mm swatch, say), the engine offers up to three checked alternatives, plus the cheapest valid version of the book. |
+| **Enquiry intake** | Paste an email, upload a phone call or take a website form. AI drafts the specification, marks what it is unsure of, and nothing is priced until a person confirms it. |
+| **Customer chat** | A guided chat for customers, with a button for every answer. It checks the order against the rules as it goes and never gives a price. Submissions arrive as draft quotes for staff. |
+| **New requests** | A live counter in the staff header for website chats and enquiries, with review tracking in the audit log. |
+| **Rules and rates** | Kept as data, not code. Every change is a draft with an impact report (how many saved quotes would move) and needs approval from someone other than its author. Old quotes keep the version they were priced with. |
+| **Describe a rule** | Type a rule in plain English. AI drafts it in the engine's format, the engine reads it back and tries it on every saved quote, and the admin confirms, corrects or discards it. |
+| **Capture knowledge** | Turn a recorded conversation with a specialist into proposed rules, each quoting the sentence it came from. |
+| **Approvals** | Quotes with a low margin or a large manual change wait for a second person. |
+| **Insights** | Compare quoted against actual labour and materials on finished jobs, and turn consistent gaps into a proposed rate change. |
+| **Audit** | Every decision, override, approval and AI step is recorded, with the user and, for AI, the model and prompt version. |
 
-Open **[Guided demo](https://waqas-thinkcentre-m91p.tail92ae0.ts.net/pikequote/demo)** or use the banner in the staff dashboard. Start with the sampling note, switch between the two velvet weights, then review labour on completed jobs. Select **Open this configuration in Quote** to carry the selected weight into the designer’s form. No record is created until you save.
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshot-chat.png" alt="Customer chat with a button for every answer"><br><sub>Customer chat: buttons for every answer, a live summary, and no prices.</sub></td>
+<td width="50%"><img src="docs/screenshot-describe-rule.png" alt="A rule described in plain English, drafted by AI and read back by the engine"><br><sub>Describe a rule: the engine reads the AI's draft back in plain English before anyone accepts it.</sub></td>
+</tr>
+</table>
 
-Live copy, with the seed data already loaded: <https://waqas-thinkcentre-m91p.tail92ae0.ts.net/pikequote/>
+## How AI is used, and where it is not
 
-The three demo users are a menu in the header, not accounts.
+- **AI never sets a price.** Only the rules engine calculates totals. Chat replies that mention money are replaced by a scripted line.
+- **AI suggests, a person decides.** Enquiry fields, transcripts and proposed rules are all drafts until someone accepts them.
+- **Every AI output is checked** against a schema and the live options and rates. Anything invalid is shown with the reason, not guessed.
+- **Every AI step is audited** with the model and prompt version.
+- **It works without AI.** With no API key the app still prices, saves, exports and runs the chat. Demos fall back to recorded answers, labelled as replays.
+
+## Quick start
+
+```bash
+./scripts/build_frontend.sh          # npm ci, vite build, copies into backend/app/static
+cd backend
+uv sync --frozen
+uv run uvicorn app.main:app_factory --factory --host 127.0.0.1 --port 8000
+```
+
+Open <http://127.0.0.1:8000>. The database is created and seeded on first run. Docker and a Windows executable are covered under [Run it](#run-it).
+
+The three demo users are a menu in the header, not accounts:
 
 | Menu | Role |
 |---|---|
@@ -24,9 +71,18 @@ The three demo users are a menu in the header, not accounts.
 | Alex (rules admin) | Draft a rate or rule change |
 | Jo (approver) | Approve or reject someone else's draft |
 
-Live AI extraction needs `ANTHROPIC_API_KEY` in the environment. Without it the rest of the app still prices, saves and exports. The tests never call the live API. They use a fake client, or a replay file switched on with `PIKE_LLM=replay`.
+Live AI needs `ANTHROPIC_API_KEY` in the environment. The tests never call the live API. They use a fake client, or a replay file switched on with `PIKE_LLM=replay`.
+
+## Tech stack
+
+- **Backend:** Python 3.12, FastAPI, SQLAlchemy 2, SQLite, Alembic, Pydantic, ReportLab for PDFs. Rules are JSON Logic stored as YAML.
+- **Frontend:** React 19, TypeScript, Vite, Tailwind CSS 4, TanStack Query.
+- **AI:** Anthropic Claude for intake, chat wording and rule drafting; optional OpenAI Whisper for call transcription.
+- **Quality:** pytest, ruff, mypy, Vitest, Playwright with axe accessibility checks (WCAG 2.2 AA), GitHub Actions CI.
 
 ## Five-minute walkthrough
+
+The [guided demo](https://waqas-thinkcentre-m91p.tail92ae0.ts.net/pikequote/demo) covers a sampling note, two velvet weights and labour on completed jobs. Its **Open this configuration in Quote** button carries the chosen weight into the form. Nothing is saved until you save. Or follow these steps:
 
 1. Open the app as Sam. The example is already on the form, and the total reads £1,330.55. The strip above the breakdown shows the derived quantities (swatches, volumes, weight).
 2. Change the number of books. The total moves. Open "How the price is built" and read a labour line: it names `worker_rate` and the rate-set version.
@@ -55,7 +111,7 @@ AI only ever produces a draft: spec fields from an enquiry, a transcript from a 
 
 Chat collects the same specification through guided questions. The engine checks feasibility before submission. A confirmed request appears in History as a draft. Staff check materials and delivery before issuing it. Only the pricing engine calculates totals. The audit log records decisions, actuals and model activity. Saved quotes keep their original rule and rate versions.
 
-## Try the six workflows
+## Try the workflows
 
 Use fictional information throughout. These customer pages are part of a demo with switchable roles. Keep it on a trusted network. Real customer access would require separate authentication and access controls for staff data.
 
@@ -104,16 +160,7 @@ Then open <http://localhost:8000>. The image does not contain a key. Pass one at
 
 ### From source
 
-Needs Python 3.12 (uv), Node 22.
-
-```bash
-./scripts/build_frontend.sh          # npm ci, vite build, copies into backend/app/static
-cd backend
-uv sync --frozen
-uv run uvicorn app.main:app_factory --factory --host 127.0.0.1 --port 8000
-```
-
-Open <http://127.0.0.1:8000>. API docs are at <http://127.0.0.1:8000/docs>.
+Needs Python 3.12 (uv) and Node 22. Follow [Quick start](#quick-start). API docs are at <http://127.0.0.1:8000/docs>.
 
 Useful environment variables:
 
@@ -127,6 +174,8 @@ Useful environment variables:
 | `PIKE_LLM_MODEL` | Anthropic model available to your account |
 | `OPENAI_API_KEY` | Optional live speech transcription with Whisper |
 | `PIKE_AI_PER_HOUR` | Cap on intake calls per IP (default 10) |
+| `PIKE_CHAT_MODEL` | Model for chat wording (default `claude-haiku-5-5`) |
+| `PIKE_CHAT_PER_HOUR`, `PIKE_CHAT_PER_DAY` | Caps on live chat calls (default 60 and 400) |
 
 ## Where the rules and rates are
 
@@ -142,8 +191,7 @@ Starting data: `backend/app/seed/seed_rules.yaml` and `backend/app/seed/seed_rat
 
 The Vitest integration tests start FastAPI with a temporary SQLite database through the backend virtual environment. They exercise the React screens without a listening server. Playwright uses its own seeded server. No live AI keys are required.
 
-CI (lint, types, backend coverage with a 90% gate on `app/engine/`, Vitest, Playwright, axe, Docker, Windows exe) is `.github/workflows/ci.yml`. Status badges will sit here once the GitHub repository is public. It is private until that is agreed.
-
+CI (lint, types, backend coverage with a 90% gate on `app/engine/`, Vitest, Playwright, axe, Docker, Windows exe) is `.github/workflows/ci.yml`. 
 `scripts/trace.py` writes [docs/traceability.md](docs/traceability.md) from the requirement IDs in the test names. The previous test report is in [docs/test-report/](docs/test-report/).
 
 ## Documents
@@ -159,9 +207,9 @@ CI (lint, types, backend coverage with a 90% gate on `app/engine/`, Vitest, Play
 
 ```text
 backend/app/engine/     pricing, JSON Logic, validation. No database calls.
-backend/app/services/   quotes, versions, impact, intake, PDF
+backend/app/services/   quotes, versions, impact, intake, chat, rule drafting, PDF
 backend/app/api/        REST
 backend/app/seed/       starting rules, rates, golden quotes, sample emails
 frontend/src/           React screens. No pricing arithmetic.
-docs/                   the five brief items, plus disclosure
+docs/                   requirements, design note, diagrams, AI disclosure, prompt log
 ```
