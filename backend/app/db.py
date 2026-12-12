@@ -172,12 +172,16 @@ class Database:
 
     def create_all(self) -> None:
         # Older desktop demos were created without Alembic. SQLite does
-        # not enforce VARCHAR lengths, so only the new JSON column is needed.
+        # not enforce VARCHAR lengths, so only new columns are needed.
         schema = inspect(self.engine)
         if self.engine.dialect.name == "sqlite" and schema.has_table("quote") and not schema.has_table("alembic_version"):
             if not any(c["name"] == "approval" for c in schema.get_columns("quote")):
                 with self.engine.begin() as conn:
                     conn.exec_driver_sql("ALTER TABLE quote ADD COLUMN approval JSON NOT NULL DEFAULT '{}'")
+            if schema.has_table("enquiry") and not any(c["name"] == "reviewed_at" for c in schema.get_columns("enquiry")):
+                with self.engine.begin() as conn:
+                    conn.exec_driver_sql("ALTER TABLE enquiry ADD COLUMN reviewed_at DATETIME")
+                    conn.exec_driver_sql("ALTER TABLE enquiry ADD COLUMN reviewed_by VARCHAR(80) NOT NULL DEFAULT ''")
         Base.metadata.create_all(self.engine)
 
     @contextmanager
@@ -199,10 +203,13 @@ class Enquiry(Base):
     source: Mapped[str] = mapped_column(String(20))
     text: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
-    quote_id: Mapped[int | None] = mapped_column(ForeignKey("quote.id"),unique=True)
+    quote_id: Mapped[int | None] = mapped_column(ForeignKey("quote.id"), unique=True)
+    # Website requests (chat, contact form) stay "new" until a member of staff reviews them.
+    reviewed_at: Mapped[datetime | None] = mapped_column(default=None)
+    reviewed_by: Mapped[str] = mapped_column(String(80), default="", server_default="")
 
 
 class JobActual(Base):
     __tablename__ = "job_actual"
-    quote_id: Mapped[int] = mapped_column(ForeignKey("quote.id"),primary_key=True)
-    values_json: Mapped[dict[str,Any]] = mapped_column(JSON)
+    quote_id: Mapped[int] = mapped_column(ForeignKey("quote.id"), primary_key=True)
+    values_json: Mapped[dict[str, Any]] = mapped_column(JSON)

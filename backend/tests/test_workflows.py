@@ -78,7 +78,8 @@ def test_enquiries(client):
         assert data["spec"]["books"] == 60
         assert "price_per_metre" not in data["spec"]["fabrics"][0]
         q = client.post("/api/quotes", json={"spec": client.get("/api/example-spec").json(), "origin": origin}).json()
-        assert client.get(f"/api/quotes/{q['id']}").json()["origin"] == {"text": original, "source": src}
+        origin = client.get(f"/api/quotes/{q['id']}").json()["origin"]
+        assert {"text": origin["text"], "source": origin["source"]} == {"text": original, "source": src}
     assert len(ai.calls) == 3 and not client.get("/api/enquiries").json()
 
 
@@ -261,3 +262,41 @@ def test_chat_works_without_a_model(client):
     client.app.state.llm = None
     r = client.post("/api/chat", json={"message": "swatch_book"}).json()
     assert r["reply"] == "How many books do you need?" and r["choices"] and "ai" not in r
+
+
+def test_new_requests_counter(client):
+    client.app.state.llm = None
+    assert client.get("/api/requests/new").json()["count"] == 0
+    # A finished chat request and a "talk to a person" message are both new.
+    data = _walk(client, typed={**CONTACT, "company": "Private customer"})
+    assert client.post("/api/chat", json={"fields": data["fields"], "confirm": True}).json()["sent"]
+    client.post("/api/chat", json={"message": "talk to a person please"})
+    new = client.get("/api/requests/new").json()
+    assert new["count"] == 2
+    chat_item = next(i for i in new["items"] if i["kind"] == "quote")
+    # A private customer is listed under their own name.
+    assert chat_item["customer"] == "Priya Test (chat enquiry)" and chat_item["quote_number"]
+    # The quote shows where it came from, and History can filter to website quotes.
+    full = client.get(f"/api/quotes/{chat_item['quote_id']}").json()
+    assert full["origin"]["source"] == "chat" and full["origin"]["reviewed_at"] is None
+    web = client.get("/api/quotes?source=web").json()
+    assert web["total"] == 1 and web["items"][0]["web_source"] == "chat"
+    assert client.get("/api/quotes?limit=5").json()["items"][0]["web_source"] in ("chat", None)
+    # Reviewing removes it from the count and is audited.
+    r = client.post(f"/api/requests/{chat_item['id']}/reviewed", headers={"X-Pike-User": "sam.designer"}).json()
+    assert r["remaining"] == 1 and r["reviewed_by"] == "sam.designer"
+    assert any(e["action"] == "request_reviewed" for e in client.get("/api/audit").json())
+    assert client.get(f"/api/quotes/{chat_item['quote_id']}").json()["origin"]["reviewed_by"] == "sam.designer"
+    assert client.post("/api/requests/99999/reviewed").status_code == 404
+
+
+def test_chat_request_stops_being_new_once_the_quote_moves_on(client):
+    client.app.state.llm = None
+    data = _walk(client, typed=CONTACT)
+    client.post("/api/chat", json={"fields": data["fields"], "confirm": True})
+    item = client.get("/api/requests/new").json()["items"][0]
+    from app.db import Quote
+
+    with client.app.state.db.session() as s:
+        s.get(Quote, item["quote_id"]).status = "issued"
+    assert client.get("/api/requests/new").json()["count"] == 0

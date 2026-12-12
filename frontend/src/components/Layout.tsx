@@ -2,6 +2,7 @@ import clsx from 'clsx'
 import { BookOpen, ClipboardCheck, FileClock, History, Lightbulb, ListChecks, Scale, SlidersHorizontal } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { useSession } from '../lib/session'
+import { NewRequests } from './NewRequests'
 import { Badge } from './ui'
 
 const NAV = [
@@ -47,6 +48,7 @@ export function Layout() {
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-2">
+            <NewRequests />
             {meta && (
               <Badge tone="neutral" title="Live versions of the rule set and rate set" className="hidden sm:inline-flex">
                 <Scale size={12} aria-hidden /> rules v{meta.rules_version} · rates v{meta.rates_version}

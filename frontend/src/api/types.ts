@@ -208,6 +208,7 @@ export interface QuoteSummary {
   created_by: string
   created_at: string
   updated_at: string
+  web_source?: 'chat' | 'form' | null
 }
 
 export interface QuoteFull extends QuoteSummary, PriceResponse {
@@ -438,4 +439,4 @@ export interface OverrideRow {
   synthetic: boolean
   created_at: string
 }
-export type Origin = { source: string; text: string; id?: number }
+export type Origin = { source: string; text: string; id?: number; received?: string; reviewed_at?: string | null; reviewed_by?: string }

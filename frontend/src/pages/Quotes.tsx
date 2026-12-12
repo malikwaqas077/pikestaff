@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Star } from 'lucide-react'
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { get } from '../api/client'
 import { QUOTE_STATUSES, type QuoteSummary } from '../api/types'
 import { Badge, Button, Card, Empty, Spinner, StatusBadge } from '../components/ui'
@@ -17,6 +17,8 @@ export function Quotes() {
   const [to, setTo] = useState('')
   const [minV, setMinV] = useState('')
   const [golden, setGolden] = useState(false)
+  const [searchParams] = useSearchParams()
+  const [web, setWeb] = useState(searchParams.get('source') === 'web')
   const [page, setPage] = useState(0)
   const params = new URLSearchParams({ limit: String(PAGE), offset: String(page * PAGE) })
   if (search) params.set('search', search)
@@ -25,6 +27,7 @@ export function Quotes() {
   if (to) params.set('date_to', to)
   if (minV) params.set('min_value', minV)
   if (golden) params.set('golden', 'true')
+  if (web) params.set('source', 'web')
   const q = useQuery({ queryKey: ['quotes', params.toString()], queryFn: () => get<{ total: number; items: QuoteSummary[] }>(`quotes?${params}`), placeholderData: keepPreviousData })
   const reset = (fn: () => void) => {
     fn()
@@ -69,6 +72,9 @@ export function Quotes() {
         <label className="flex h-8 items-center gap-1.5 text-[13px]">
           <input type="checkbox" checked={golden} onChange={(e) => reset(() => setGolden(e.target.checked))} /> Golden only
         </label>
+        <label className="flex h-8 items-center gap-1.5 text-[13px]">
+          <input type="checkbox" checked={web} onChange={(e) => reset(() => setWeb(e.target.checked))} /> From the website
+        </label>
         <span className="ml-auto text-[12.5px] text-ink-soft">{q.data ? `${q.data.total} quotes` : ''}</span>
       </div>
       <Card>
@@ -105,6 +111,11 @@ export function Quotes() {
                     </td>
                     <td className="max-w-[260px] truncate py-1.5">
                       {r.customer}
+                      {r.web_source && (
+                        <Badge tone="info" className="ml-1.5">
+                          {r.web_source === 'chat' ? 'website chat' : 'contact form'}
+                        </Badge>
+                      )}
                       {r.overridden && (
                         <Badge tone="clay" className="ml-1.5">
                           override

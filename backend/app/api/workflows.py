@@ -11,7 +11,7 @@ from sqlalchemy import select
 from ..db import Enquiry, JobActual
 from ..engine.models import QuoteSpec
 from ..seedload import SEED_DIR
-from ..services import actuals, alternatives, audit, capture, chat, knowledge, quotes
+from ..services import actuals, alternatives, audit, capture, chat, knowledge, quotes, requests
 from ..services.llm import LLMUnavailable
 from .routes import ActorDep, SessionDep, guard
 
@@ -106,6 +106,20 @@ def contact(request: Request, s: SessionDep, text: str = Body(embed=True, min_le
 def inbox(s: SessionDep) -> Any:
     rows = s.scalars(select(Enquiry).where(Enquiry.quote_id.is_(None)).order_by(Enquiry.id.desc()))
     return [{"id": r.id, "source": r.source, "text": r.text, "received": r.created_at} for r in rows]
+
+
+@router.get("/requests/new")
+def new_requests(s: SessionDep, actor: ActorDep) -> Any:
+    return requests.new_requests(s)
+
+
+@router.post("/requests/{enquiry_id}/reviewed")
+def request_reviewed(enquiry_id: int, s: SessionDep, actor: ActorDep) -> Any:
+    try:
+        e = requests.mark_reviewed(s, enquiry_id, actor.user, actor.role)
+    except requests.RequestError as exc:
+        raise HTTPException(404, str(exc)) from exc
+    return {"id": e.id, "reviewed_at": e.reviewed_at, "reviewed_by": e.reviewed_by, "remaining": requests.new_requests(s, limit=0)["count"]}
 
 
 @router.get("/sample-call")

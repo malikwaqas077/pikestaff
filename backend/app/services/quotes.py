@@ -323,8 +323,13 @@ def list_quotes(
     golden: bool | None = None,
     limit: int = 100,
     offset: int = 0,
+    web_only: bool = False,
 ) -> tuple[list[Quote], int]:
     q = select(Quote)
+    if web_only:
+        from ..db import Enquiry
+
+        q = q.where(Quote.id.in_(select(Enquiry.quote_id).where(Enquiry.source.in_(("chat", "form")), Enquiry.quote_id.is_not(None))))
     if search:
         like = f"%{search.lower()}%"
         q = q.where(or_(func.lower(Quote.customer_name).like(like), func.lower(Quote.number).like(like)))

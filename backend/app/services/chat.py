@@ -377,7 +377,8 @@ def build_spec(fields: dict[str, Any]) -> QuoteSpec:
     keep = {k: v for k, v in fields.items() if k in (*OPTION_FIELDS, "books", "date_required", "swatches_per_page", "delivery_postcode") and v != ADVISE}
     if isinstance(fields.get("eco_build"), bool):
         keep["eco_build"] = fields["eco_build"]
-    who = fields.get("company") or fields.get("contact_name") or "Customer"
+    company = fields.get("company") if fields.get("company") != "Private customer" else ""
+    who = company or fields.get("contact_name") or "Customer"
     return QuoteSpec.model_validate({**keep, "customer_name": f"{who} (chat enquiry)", "fabrics": fabrics, "notes": " ".join(n for n in notes if n)})
 
 

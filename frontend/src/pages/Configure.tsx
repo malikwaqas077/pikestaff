@@ -16,6 +16,7 @@ import { SpecFormFields } from '../components/SpecFormFields'
 import { Badge, Button, ErrorList, Field, inputCls, Modal, Spinner, StatusBadge, Tabs } from '../components/ui'
 import { dateGB, gbp, signedGbp } from '../lib/format'
 import { useSession } from '../lib/session'
+import { useMarkReviewed } from '../components/NewRequests'
 import { defaultSpec, fromSpec, mergeIntake, type SpecForm, specSchema, toSpec } from '../lib/spec'
 
 function useDebounced<T>(value: T, ms: number): T {
@@ -125,7 +126,7 @@ export function Configure() {
     onSuccess: (q) => {
       setSaveErrors([])
       qc.setQueryData(['quote', String(q.id)], q)
-      qc.invalidateQueries({ queryKey: ['quotes'] })
+      qc.invalidateQueries({ queryKey: ['quotes'] }); qc.invalidateQueries({ queryKey: ['requests'] })
       loadedFor.current = null
       if (String(q.id) !== id) nav(`/quotes/${q.id}`)
       else {
@@ -149,7 +150,7 @@ export function Configure() {
     onSuccess: (q) => {
       setSaveErrors([])
       qc.setQueryData(['quote', String(q.id)], q)
-      qc.invalidateQueries({ queryKey: ['quotes'] })
+      qc.invalidateQueries({ queryKey: ['quotes'] }); qc.invalidateQueries({ queryKey: ['requests'] })
       qc.invalidateQueries({ queryKey: ['approval-quotes'] })
       loadedFor.current = null
       if (String(q.id) !== id) nav(`/quotes/${q.id}`)
@@ -168,7 +169,7 @@ export function Configure() {
     onSuccess: () => {
       setLostOpen(false)
       qc.invalidateQueries({ queryKey: ['quote', id] })
-      qc.invalidateQueries({ queryKey: ['quotes'] })
+      qc.invalidateQueries({ queryKey: ['quotes'] }); qc.invalidateQueries({ queryKey: ['requests'] })
     },
     onError: (e: any) => setSaveErrors(e instanceof ApiError ? e.errors : [String(e)]),
   })
@@ -317,7 +318,7 @@ export function Configure() {
       </div>
       <ErrorList errors={saveErrors} />
       {q?.created_by==='customer.chat' && q.status==='draft' && (
-        <div className="rounded-lg bg-warn-soft p-3 text-sm">Chat draft · Confirm the customer, fabric supply, weight, roll width, finishes and delivery. The draft assumes customer-supplied fabric at 400 gsm and a width of 140 cm.</div>
+        <div className="rounded-lg bg-warn-soft p-3 text-sm">Chat draft · The fabric weight is estimated from the customer's answer and the roll width is assumed to be 140 cm. Check the fabrics, finishes and delivery, and read the notes for anything the customer left to the team.</div>
       )}
       {q?.status==='accepted' && <JobActuals key={q.id} id={q.id}/>}
       <ApprovalBanner q={q} check={check} needsApproval={needsApproval && (!q || q.status === 'draft')} touched={touched} />
@@ -346,6 +347,7 @@ export function Configure() {
         </div>
       )}
 
+      {id && q?.origin?.id && (q.origin.source === 'chat' || q.origin.source === 'form') && <WebRequestBanner origin={q.origin} status={q.status} />}
       {(id?q?.origin:origin) && <details className="rounded border border-thread bg-white p-3 text-sm"><summary>Original enquiry · {(id?q?.origin:origin)?.source}</summary><pre className="whitespace-pre-wrap">{(id?q?.origin:origin)?.text}</pre></details>}
       {!id && <IntakePanel onResult={onIntake} />}
       {aiPending && (
@@ -563,5 +565,31 @@ function ApprovalBanner({ q, check, needsApproval, touched }: { q: QuoteFull | u
         </div>
       )}
     </>
+  )
+}
+
+
+/** A request that came in through the website, with who reviewed it. */
+function WebRequestBanner({ origin, status }: { origin: Origin; status: string }) {
+  const review = useMarkReviewed()
+  const channel = origin.source === 'chat' ? 'website chat' : 'contact form'
+  const when = (iso?: string | null) => (iso ? new Date(iso + (iso.endsWith('Z') ? '' : 'Z')).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '')
+  if (origin.reviewed_at)
+    return (
+      <p className="rounded-lg border border-thread bg-white px-4 py-2 text-[13px] text-ink-soft">
+        Request from the {channel}, received {when(origin.received)}. Reviewed by {origin.reviewed_by} on {when(origin.reviewed_at)}.
+      </p>
+    )
+  return (
+    <div role="status" className="flex flex-wrap items-center gap-3 rounded-xl border border-clay/50 bg-[#fbf3ea] px-4 py-3 text-[13px]">
+      <span className="rounded-full bg-clay px-2 py-0.5 text-[11.5px] font-semibold text-white">New request</span>
+      <span>
+        From the {channel}, received {when(origin.received)}.{' '}
+        {status === 'draft' ? 'Check the customer, fabrics and finishes, then issue it or send it for approval.' : ''}
+      </span>
+      <Button size="sm" variant="secondary" className="ml-auto" disabled={review.isPending} onClick={() => review.mutate(origin.id!)}>
+        <CheckCheck size={14} /> Mark as reviewed
+      </Button>
+    </div>
   )
 }

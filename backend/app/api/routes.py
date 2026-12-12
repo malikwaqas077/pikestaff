@@ -19,7 +19,7 @@ from ..db import Enquiry, OverrideRecord, Quote, RuleSuggestion
 from ..engine.models import Override, QuoteResult, QuoteSpec
 from ..engine.validate import RuleSetInvalid
 from ..seedload import SEED_DIR, example_spec, load_yaml
-from ..services import approval, audit, impact, insights, intake, knowledge, pdf, quotes
+from ..services import approval, audit, impact, insights, intake, knowledge, pdf, quotes, requests
 from ..services.capture import norm
 from ..services.llm import RateLimiter, ReplayLLM
 
@@ -203,7 +203,7 @@ def _quote_full(s: Session, q: Quote) -> dict[str, Any]:
     spec = quotes.spec_of(q)
     result = QuoteResult.model_validate(q.result)
     original=s.scalar(select(Enquiry).where(Enquiry.quote_id==q.id))
-    return {**_quote_summary(q), "origin":{"source":original.source,"text":original.text} if original else None, "spec": q.spec, "overrides": q.overrides, "flag_reviews": q.flag_reviews or {},
+    return {**_quote_summary(q), "origin":{"id":original.id,"source":original.source,"text":original.text,"received":original.created_at,"reviewed_at":original.reviewed_at,"reviewed_by":original.reviewed_by} if original else None, "spec": q.spec, "overrides": q.overrides, "flag_reviews": q.flag_reviews or {},
             "approval": q.approval or {}, "approved": approval.is_approved(q), **_price_payload(s, spec, result, q.id)}
 
 
@@ -217,11 +217,13 @@ def list_quotes(
     min_value: Decimal | None = None,
     max_value: Decimal | None = None,
     golden: bool | None = None,
+    source: Literal["web"] | None = None,
     limit: Annotated[int, Query(ge=1, le=500)] = 50,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> dict[str, Any]:
-    rows, total = quotes.list_quotes(s, search, status, date_from, date_to, min_value, max_value, golden, limit, offset)
-    return {"total": total, "items": [_quote_summary(q) for q in rows]}
+    rows, total = quotes.list_quotes(s, search, status, date_from, date_to, min_value, max_value, golden, limit, offset, web_only=source == "web")
+    web = requests.web_quote_ids(s, [q.id for q in rows])
+    return {"total": total, "items": [{**_quote_summary(q), "web_source": web.get(q.id)} for q in rows]}
 
 
 @router.post("/quotes", tags=["quotes"], status_code=201)
