@@ -13,6 +13,9 @@ Working directory: `pike-ktp/pike-quote`.
 5. "Thank you. Our team will be in touch. Start a new request — when we submi the request does it actually appear on the main qoute app or not ?"
 6. "Yes, I think so adding a new request counter will let anyone see immediately when a new quotation comes in so they can evaluate and get it done straight away."
 
+7. "when we add the rule should we not also give option to describe it in plain english and Ai will try to make the tentative rule itself and you will than confirm that this is correct or not ?"
+8. "can you please use pike real logo and everything"
+
 ## What changed as a result
 
 - The API key was put in the service's environment file, outside the repository.
@@ -20,3 +23,4 @@ Working directory: `pike-ktp/pike-quote`.
 - The customer chat was rebuilt as a real chat. The rules still decide every step. A fast model writes the reply text, which is checked before it is shown.
 - Every chat question now has buttons, and the date question has quick picks and a date picker. New questions: per-fabric kind and colourways, fabric weight, fabric supply, edge finish, eco build, cover, cover branding, postcode, name, company, email and notes. There is a progress bar, and the rules are checked as soon as the specification is complete.
 - Website requests now show in a "New requests" counter in the staff header, with a review banner on the quote, a History filter and badge, and an audit entry when they are reviewed. Private customers are listed under their own name.
+- Rules page: describe a rule in plain English, the AI drafts it, the engine reads it back and tries it on saved quotes, and the admin confirms, corrects or discards it. The staff header was tightened so every menu item fits.

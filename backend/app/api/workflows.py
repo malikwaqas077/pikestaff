@@ -11,7 +11,7 @@ from sqlalchemy import select
 from ..db import Enquiry, JobActual
 from ..engine.models import QuoteSpec
 from ..seedload import SEED_DIR
-from ..services import actuals, alternatives, audit, capture, chat, knowledge, quotes, requests
+from ..services import actuals, alternatives, audit, capture, chat, describe, knowledge, quotes, requests
 from ..services.llm import LLMUnavailable
 from .routes import ActorDep, SessionDep, guard
 
@@ -69,6 +69,38 @@ def propose(req: CaptureRequest, request: Request, s: SessionDep, actor: ActorDe
         return {"error": str(exc)}
     result = {"model": model, "prompt": capture.PROMPT, "items": items}
     audit.log(s, actor.user, actor.role, "rules_proposed", "rules", "-", after=result)
+    return result
+
+
+class DescribeRequest(BaseModel):
+    text: str = Field(min_length=3, max_length=2000)
+    previous: dict[str, Any] | None = None
+    feedback: str = Field(default="", max_length=2000)
+    taken: list[str] = Field(default_factory=list, max_length=200)
+
+
+@router.get("/rules/describe/examples")
+def describe_examples(actor: ActorDep) -> Any:
+    admin(actor)
+    return [e["text"] for e in describe.EXAMPLES]
+
+
+@router.post("/rules/describe")
+def describe_rule(req: DescribeRequest, request: Request, s: SessionDep, actor: ActorDep) -> Any:
+    """Plain English in, one draft rule out, for the admin to check. Nothing is saved here."""
+    admin(actor)
+    limit(request)
+    if req.previous and not req.feedback.strip():
+        raise HTTPException(400, "Say what should change.")
+    try:
+        result = describe.draft(s, req.text, request.app.state.llm, req.previous, req.feedback, set(req.taken))
+    except (LLMUnavailable, ValueError) as exc:
+        audit.log(s, actor.user, actor.role, "rule_describe_failed", "rules", "-", after={"prompt": describe.PROMPT, "text": req.text})
+        return {"error": str(exc), "unavailable": isinstance(exc, LLMUnavailable)}
+    audit.log(
+        s, actor.user, actor.role, "rule_drafted_from_text", "rules", result["rule"]["id"],
+        after={"prompt": describe.PROMPT, "model": result["model"], "text": req.text, "feedback": req.feedback, "rule": result["rule"], "valid": result["error"] is None},
+    )  # fmt: skip
     return result
 
 

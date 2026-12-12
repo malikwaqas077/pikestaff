@@ -126,8 +126,13 @@ def payload(s: Session, additions: list[dict[str, Any]]) -> dict[str, Any]:
         check_options(rule.get("condition"), rules)
         effect = rule.get("effect")
         if isinstance(effect, dict):
+            rate_keys = {r.key for r in knowledge.live_rates(s).rates}
+            if isinstance(effect.get("rate"), str) and effect["rate"] not in rate_keys:
+                raise ValueError(f"Needs a new rate '{effect['rate']}'. Add it on the Rates page (it goes through approval), then draft this rule again.")
             for key in ("amount", "quantity", "value"):
                 value = effect.get(key)
+                if key == "quantity" and type(value) is int and 0 < value <= 1000:
+                    continue  # a count of units (1 job, 2 books), not money
                 if value is not None and (not isinstance(value, dict) or set(value) != {"var"} or not isinstance(value["var"], str)):
                     raise ValueError("Use a known rate or derived field for numeric effects. Enter new rates through Rates.")
         body["rules"].append(rule)

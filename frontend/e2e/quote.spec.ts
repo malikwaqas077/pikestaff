@@ -168,3 +168,20 @@ test('Knowledge capture: a synthetic transcript becomes draft rules linked to ti
   await page.getByRole('button', { name: /Save decisions/ }).click()
   await expect(page).toHaveURL(/approvals\/rules\/\d+/)
 })
+
+test('Rules: a plain-English description becomes a checked draft rule', async ({ page }) => {
+  await page.goto('./#/admin/rules')
+  await asUser(page, 'alex.admin')
+  await page.getByRole('button', { name: /^Hanger cards can hold at most 12/ }).click()
+  await page.getByRole('button', { name: 'Draft the rule' }).click()
+  const drafted = page.getByRole('region', { name: 'Drafted rule' })
+  await expect(drafted).toContainText('Is this what you meant?')
+  await expect(drafted).toContainText('How the engine reads it')
+  await expect(drafted).toContainText(/Tried on \d+ saved quotes/)
+  await page.getByRole('button', { name: 'Yes, this is right' }).click()
+  // the normal editor opens for a last check, then the rule joins the unsaved draft
+  await expect(page.getByRole('dialog')).toContainText('New rule')
+  await page.getByRole('dialog').getByRole('button', { name: 'Keep change in draft' }).click()
+  await expect(page.getByText('Hanger card colourway limit')).toBeVisible()
+  await expect(page.getByText('new', { exact: true }).first()).toBeVisible()
+})

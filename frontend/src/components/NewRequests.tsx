@@ -84,7 +84,7 @@ export function NewRequests() {
         )}
       >
         <Inbox size={15} aria-hidden />
-        <span className="sr-only sm:not-sr-only">New requests</span>
+        <span className="sr-only min-[1800px]:not-sr-only">New requests</span>
         <span className={clsx('relative grid min-w-5 place-items-center rounded-full px-1.5 text-[12px] leading-5', count ? 'bg-white text-clay' : 'bg-linen')}>
           {count}
           {count > 0 && <span aria-hidden className="absolute -top-0.5 -right-0.5 h-2 w-2 animate-ping rounded-full bg-white" />}

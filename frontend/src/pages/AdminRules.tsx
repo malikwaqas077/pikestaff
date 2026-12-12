@@ -2,6 +2,7 @@ import clsx from 'clsx'
 import { Plus, Trash2 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import type { Option, Rule, RulesPayload } from '../api/types'
+import { DescribeRule } from '../components/DescribeRule'
 import { DraftBar, useEditable } from '../components/DraftBar'
 import { Badge, Button, Card, ErrorList, Field, inputCls, Modal, Spinner } from '../components/ui'
 import { humanise } from '../lib/format'
@@ -473,6 +474,10 @@ export function AdminRules() {
         )}
       </div>
       <DraftBar kind="rules" editing={editing} setEditing={setEditing} drafts={drafts} live={doc.data} payload={strip(work)} dirty={dirty} onSaved={() => {}} />
+
+      {canEdit && (
+        <DescribeRule options={work.options} taken={work.rules.map((r) => r.id)} effectText={(r) => effectText(r, work.options)} onAccept={(r) => setEdit(r)} />
+      )}
 
       <Card title={`${work.rules.length} rules`}>
         <ul className="-mx-4 -my-4 divide-y divide-linen">

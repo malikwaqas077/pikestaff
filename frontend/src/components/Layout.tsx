@@ -10,7 +10,7 @@ const NAV = [
   { to: '/quotes', label: 'History', icon: History },
   { to: '/admin/rates', label: 'Rates', icon: SlidersHorizontal },
   { to: '/admin/rules', label: 'Rules', icon: ListChecks },
-  { to: '/capture', label: 'Capture knowledge', icon: BookOpen },
+  { to: '/capture', label: 'Capture', icon: BookOpen },
   { to: '/approvals', label: 'Approvals', icon: ClipboardCheck },
   { to: '/insights', label: 'Insights', icon: Lightbulb },
   { to: '/audit', label: 'Audit', icon: FileClock },
@@ -24,22 +24,22 @@ export function Layout() {
         Skip to content
       </a>
       <header className="sticky top-0 z-30 border-b border-thread bg-paper/95 backdrop-blur">
-        <div className="mx-auto flex max-w-[1500px] flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2 lg:flex-nowrap">
+        <div className="mx-auto flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2 min-[1340px]:flex-nowrap">
           <div className="flex items-center gap-2.5">
             <img src="./favicon.svg" alt="" className="h-8 w-8" />
             <div className="leading-tight">
               <div className="font-serif text-[17px] font-semibold tracking-tight">Pike Quote Builder</div>
-              <div className="hidden text-[11px] text-ink-soft sm:block">Configure · price · quote sample books</div>
+              <div className="hidden text-[11px] text-ink-soft min-[1800px]:block">Configure · price · quote sample books</div>
             </div>
           </div>
-          <nav aria-label="Main" className="order-last -mx-1 flex w-full items-center gap-0.5 overflow-x-auto lg:order-none lg:mx-0 lg:ml-4 lg:w-auto lg:flex-1">
+          <nav aria-label="Main" className="order-last -mx-1 flex w-full items-center gap-0.5 overflow-x-auto min-[1340px]:order-none min-[1340px]:mx-0 min-[1340px]:ml-4 min-[1340px]:w-auto min-[1340px]:flex-1">
             {NAV.filter(item => item.to !== '/capture' || user?.role === 'admin').map(({ to, label, icon: Icon, end }) => (
               <NavLink
                 key={to}
                 to={to}
                 end={end}
                 className={({ isActive }) =>
-                  clsx('flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[13.5px] font-medium whitespace-nowrap', isActive ? 'bg-ink text-white' : 'text-ink-soft hover:bg-linen')
+                  clsx('flex items-center gap-1.5 rounded-md px-2 py-1.5 text-[13.5px] font-medium whitespace-nowrap', isActive ? 'bg-ink text-white' : 'text-ink-soft hover:bg-linen')
                 }
               >
                 <Icon size={15} aria-hidden />
@@ -50,12 +50,12 @@ export function Layout() {
           <div className="ml-auto flex items-center gap-2">
             <NewRequests />
             {meta && (
-              <Badge tone="neutral" title="Live versions of the rule set and rate set" className="hidden sm:inline-flex">
+              <Badge tone="neutral" title="Live versions of the rule set and rate set" className="hidden min-[1800px]:inline-flex">
                 <Scale size={12} aria-hidden /> rules v{meta.rules_version} · rates v{meta.rates_version}
               </Badge>
             )}
             <label className="flex items-center gap-1.5 text-[12px] text-ink-soft">
-              <span className="hidden md:inline">Demo user</span>
+              <span className="hidden min-[1800px]:inline">Demo user</span>
               <select
                 aria-label="Switch demo user"
                 value={user?.id ?? ''}
