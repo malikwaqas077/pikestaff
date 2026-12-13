@@ -152,7 +152,18 @@ def norm(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
-def propose(s: Session, text: str, llm: LLMClient | None, segments: list[dict[str, Any]] | None = None) -> tuple[str, list[dict[str, Any]]]:
+class Extracted(BaseModel):
+    source: str
+    rule_json: str
+
+
+class Extraction(BaseModel):
+    items: list[Extracted] = Field(max_length=20)
+
+
+def propose(
+    s: Session, text: str, llm: LLMClient | None, segments: list[dict[str, Any]] | None = None, *, weak: bool = False
+) -> tuple[str, list[dict[str, Any]]]:
     rules = knowledge.live_rules(s)
     demo = next((d for d in demos() if norm(d["text"]) == norm(text)), None)
     if demo and (llm is None or isinstance(llm, ReplayLLM)):
@@ -177,7 +188,9 @@ def propose(s: Session, text: str, llm: LLMClient | None, segments: list[dict[st
             "Use live rate references only. " + rules.model_dump_json(exclude_none=True) + " Rate keys " + str([r.key for r in knowledge.live_rates(s).rates])
         )
         try:
-            data = llm.complete_json(system, text, schema)
+            if weak:
+                system = "Extract only obvious cover, binding and book count rules. Ignore other rules."
+            data = Extraction.model_validate(llm.complete_json(system, text, schema)).model_dump()
             if not isinstance(data["items"], list) or len(data["items"]) > 20:
                 raise ValueError
             raw = [{"source": x["source"], "rule": json.loads(x["rule_json"])} for x in data["items"]]

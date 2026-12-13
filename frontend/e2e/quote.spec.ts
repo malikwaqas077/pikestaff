@@ -185,3 +185,18 @@ test('Rules: a plain-English description becomes a checked draft rule', async ({
   await expect(page.getByText('Hanger card colourway limit')).toBeVisible()
   await expect(page.getByText('new', { exact: true }).first()).toBeVisible()
 })
+
+test('Staff review on mobile covers corrections, no and yes',async({page})=>{
+  await page.setViewportSize({width:375,height:812})
+  await page.goto('./#/lab/review')
+  await page.getByText('Not quite',{exact:true}).click()
+  await page.getByLabel(/Correction/).fill('Use 12%')
+  await page.getByText('Review correction',{exact:true}).click()
+  await expect(page.getByText(/extra 12%/)).toBeVisible()
+  const result=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze()
+  expect(result.violations).toEqual([])
+  await page.getByRole('button',{name:'No',exact:true}).click()
+  await expect(page.getByText(/Staff decision recorded/)).toBeVisible()
+  await page.getByText('Yes, that’s right').click()
+  await expect(page.getByText(/Staff decision recorded/)).toBeVisible()
+})

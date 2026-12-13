@@ -26,6 +26,7 @@ from .models import LIMIT_NAMES, LINE_CATEGORIES, QuoteSpec, RateSet, RuleSet
 
 SPEC_FIELDS = set(QuoteSpec.model_fields) - {"fabrics"}
 DERIVED_VARS = {
+    "main_material",
     "distinct_swatches", "fabric_lines", "page_w_mm", "page_h_mm", "swatch_w_mm", "swatch_h_mm",
     "max_swatches_per_page", "swatches_per_page", "max_gsm", "min_gsm", "gsm_ratio",
     "working_days_available", "calendar_days_available", "customer_supplied_lines",

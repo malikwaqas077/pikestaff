@@ -39,6 +39,11 @@ def transcribe(
 ) -> Any:
     limit(request)
     speech = request.app.state.speech
+    if isinstance(speech, capture.SpeechService) and getattr(request.app.state.llm, "provider", None) != "cloud":
+        import hashlib
+
+        if hashlib.sha256(audio).hexdigest() != capture.sample_call()[0]:
+            raise ValueError("Live audio is off in local and replay modes. Use the sample or paste a transcript.")
     segments = speech.transcribe(audio, ext)
     audit.log(s, actor.user, actor.role, "transcribed", "intake", "-", after={"model": speech.name, "segments": len(segments)}, note="audio not stored")
     return segments
@@ -61,7 +66,15 @@ def propose(req: CaptureRequest, request: Request, s: SessionDep, actor: ActorDe
     limit(request)
     segments = [x.model_dump() for x in req.segments] if req.segments else None
     try:
-        model, items = capture.propose(s, req.text, request.app.state.llm, segments)
+        try:
+            model, items = capture.propose(s, req.text, request.app.state.llm, segments)
+        except LLMUnavailable:
+            if request.app.state.selected != "local":
+                raise
+            from ..services.llm import ReplayLLM
+
+            model, items = capture.propose(s, req.text, ReplayLLM(), segments)
+            model += " · Ollama unavailable"
     except (LLMUnavailable, ValueError) as exc:
         audit.log(
             s, actor.user, actor.role, "capture_failed", "rules", "-", after={"prompt": capture.PROMPT, "model": getattr(request.app.state.llm, "name", None)}

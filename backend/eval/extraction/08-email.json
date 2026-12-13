@@ -1,0 +1,15 @@
+[
+  {
+    "condition": {
+      "==": [
+        {
+          "var": "spec.edge_finish"
+        },
+        "bound_edge"
+      ]
+    },
+    "effect": {
+      "action": "warn"
+    }
+  }
+]

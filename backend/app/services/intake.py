@@ -17,6 +17,8 @@ from datetime import date, timedelta
 from decimal import Decimal, InvalidOperation
 from typing import Any
 
+from pydantic import BaseModel, JsonValue
+
 from ..engine.models import RuleSet
 from .llm import LLMClient, LLMUnavailable
 
@@ -127,6 +129,13 @@ def _option_text(rules: RuleSet) -> str:
 
 def _valid_option(rules: RuleSet, field: str, v: Any) -> bool:
     return isinstance(v, str) and rules.option(field, v) is not None
+
+
+class IntakeDraft(BaseModel):
+    spec: dict[str,JsonValue]
+    fields: dict[str,JsonValue]
+    ask_customer: list[str]
+    dropped: list[str]
 
 
 def validate_extraction(raw: dict[str, Any], rules: RuleSet, today: date) -> dict[str, Any]:
@@ -250,7 +259,7 @@ def extract_spec(text: str, rules: RuleSet, llm: LLMClient | None, today: date |
         return {"available": False, "message": f"AI intake unavailable ({exc}), please fill the form."}
     if not isinstance(raw, dict):
         return {"available": False, "message": "Invalid AI output. Please check the enquiry manually."}
-    out = validate_extraction(normalise(raw), rules, today)
+    out = IntakeDraft.model_validate(validate_extraction(normalise(raw), rules, today)).model_dump()
     out["available"] = True
     out["model"] = llm.name
     return out

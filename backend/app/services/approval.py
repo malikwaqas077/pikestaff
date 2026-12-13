@@ -52,6 +52,7 @@ def assess(
     rates: RateSet,
     exclude_id: int | None = None,
     flags: list[dict[str, Any]] | None = None,
+    prediction: Any = None,
 ) -> dict[str, Any]:
     """Does this priced quote need approval, and why? Deterministic; reads the engine's result only."""
     if not result.ok or result.totals is None:
@@ -61,6 +62,27 @@ def assess(
         reasons.append({"code": f"check:{f['code']}", "kind": "check", "title": f["title"], "message": f["message"]})
 
     t = result.totals
+    from .learning import check
+
+    ml = prediction or check(spec, result.as_of, t.subtotal_ex_vat, rates)
+    if ml.novel:
+        reasons.append(
+            {
+                "code": "ml_novel",
+                "kind": "check",
+                "title": "Unfamiliar specification",
+                "message": "Outside the synthetic training distribution. Check production feasibility.",
+            }
+        )
+    if ml.unusual:
+        reasons.append(
+            {
+                "code": "ml_gap",
+                "kind": "check",
+                "title": "Unusual price",
+                "message": f"{ml.pct:+.1f}% from the historical estimate. Review threshold {ml.threshold:g}%.",
+            }
+        )
     min_margin = _rate(rates, "approval_margin_min_pct")
     if min_margin is not None and t.margin_pct < min_margin:
         reasons.append({

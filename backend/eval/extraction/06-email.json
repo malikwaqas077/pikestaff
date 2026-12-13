@@ -1,0 +1,15 @@
+[
+  {
+    "condition": {
+      "<": [
+        {
+          "var": "derived.swatch_w_mm"
+        },
+        80
+      ]
+    },
+    "effect": {
+      "action": "block"
+    }
+  }
+]

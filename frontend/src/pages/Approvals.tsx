@@ -1,3 +1,4 @@
+import {DraftCheck} from "./Lab"
 import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
 import clsx from 'clsx'
 import { AlertOctagon, ArrowDownRight, ArrowUpRight, CheckCircle2, CornerUpLeft, ShieldAlert, Star, XCircle } from 'lucide-react'
@@ -236,6 +237,7 @@ function Review({ kind, version }: { kind: 'rules' | 'rates'; version: number })
         </div>
       </Card>
 
+      {kind==="rules" && ["draft","pending"].includes(d.status) && <DraftCheck version={version} draft={d.status==="draft"}/> }
       <Card title="What changes">{diff.data ? <DiffTable changes={diff.data.changes} /> : <Spinner />}</Card>
 
       {['draft', 'pending'].includes(d.status) && (

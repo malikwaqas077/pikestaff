@@ -1,0 +1,15 @@
+[
+  {
+    "condition": {
+      "==": [
+        {
+          "var": "spec.binding"
+        },
+        "ring"
+      ]
+    },
+    "effect": {
+      "action": "block"
+    }
+  }
+]

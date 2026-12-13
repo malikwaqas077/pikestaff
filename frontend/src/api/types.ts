@@ -178,6 +178,8 @@ export interface ApprovalRecord {
 }
 
 export interface PriceResponse {
+  ml_check?: {typical:number;low:number;high:number;pct:number;threshold:number;version:string;unusual:boolean;novel:boolean}
+  ml_similar?: Similar[]
   result: QuoteResult
   flags: Flag[]
   similar: Similar[]

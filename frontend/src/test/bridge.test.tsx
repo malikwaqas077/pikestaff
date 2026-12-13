@@ -1,4 +1,5 @@
 /// <reference types="node" />
+import {Lab,StaffReview,Tree,Provider,Schedule,Benchmark,Patterns,Compare} from "../pages/Lab"
 import {Demo} from '../pages/Demo'
 import {spawn} from 'node:child_process'
 import {createInterface} from 'node:readline'
@@ -123,3 +124,66 @@ test('the heavier variant transfers into the working quotation', async () => {
   fireEvent.click(screen.getByText('Open this configuration in Quote'))
   await waitFor(()=>expect(screen.getByTestId('total-ex-vat')).toHaveTextContent('£1,452.05'), {timeout:5000})
 },15000)
+
+test('temporary broken rate flags the example without changing it',async()=>{
+ show(<Configure/>)
+ fireEvent.click(await screen.findByText('Test a broken rate'))
+ await screen.findByText(/Flagged for review\./)
+ expect(screen.getByTestId('total-ex-vat')).toHaveTextContent('£1,330.55')
+})
+test('specialist can revise the percentage',async()=>{
+ show(<StaffReview/>)
+ fireEvent.click(await screen.findByText('Not quite'))
+ fireEvent.change(screen.getByLabelText(/Correction/),{target:{value:'Use 12%'}})
+ fireEvent.click(screen.getByText('Review correction'))
+ await screen.findByText(/extra 12%/)
+})
+test('tree protects small samples',async()=>{
+ setApiUser('alex.admin')
+ show(<Tree/>)
+ const buttons=await screen.findAllByText('Propose as rule')
+ expect(buttons.some(b=>b.hasAttribute('disabled'))).toBe(true)
+})
+test('override evidence links to saved jobs',async()=>{
+ setApiUser('alex.admin')
+ show(<Patterns/>)
+ expect((await screen.findAllByText('Draft this rule')).length).toBeGreaterThanOrEqual(2)
+ expect(document.querySelector('a[href^="/quotes/"]')).toBeTruthy()
+})
+test('both checks identify a conflict',async()=>{
+ setApiUser('alex.admin')
+ show(<Compare/>)
+ expect(await screen.findAllByText(/conflicts with R-009d/)).toHaveLength(2)
+})
+test('benchmark reports the missed case',async()=>{
+ setApiUser('alex.admin')
+ show(<Benchmark/>)
+ fireEvent.click(screen.getByText('Run standard prompt'))
+ await screen.findByText(/Precision 87.5%/)
+})
+test('replay connection works offline',async()=>{
+ setApiUser('alex.admin')
+ show(<Provider/>)
+ fireEvent.click(screen.getByText('Test connection'))
+ await screen.findByText(/ms · Connected/)
+})
+test('rush order changes the factory queue',async()=>{
+ show(<Schedule/>)
+ await screen.findByText('Binding')
+ fireEvent.click(screen.getByText(/What if we add/))
+ await screen.findByText(/· Rush/)
+ expect(screen.getAllByRole('listitem')).toHaveLength(11)
+})
+
+test('staff review correction has accessible labels and structure',async()=>{
+ const {default:axe}=await import('axe-core')
+ setApiUser('sam.designer')
+ show(<main><Lab/></main>)
+ fireEvent.click(await screen.findByText('Not quite'))
+ const result=await axe.run(screen.getByRole('main'),{
+   runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']},
+   // Colour contrast requires real layout and is covered by the Playwright test.
+   rules:{'color-contrast':{enabled:false}}
+ })
+ expect(result.violations.map(v=>v.id)).toEqual([])
+})

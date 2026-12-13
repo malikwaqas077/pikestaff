@@ -234,6 +234,7 @@ def _base_context(run: _Run) -> None:
         "limits": {},
         "derived": {
             "distinct_swatches": distinct,
+            "main_material": spec.fabrics[0].name.split()[-1] if spec.fabrics[0].name.strip() else "",
             "fabric_lines": len(spec.fabrics),
             "page_w_mm": page_w,
             "page_h_mm": page_h,

@@ -1,3 +1,4 @@
+import { PriceCheck } from '../components/PriceCheck'
 import { Alternatives } from '../components/Alternatives'
 import { JobActuals } from '../components/Actuals'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -377,6 +378,7 @@ export function Configure() {
           {aiPending && <p className="rounded-lg border border-dashed border-amber-ai/50 p-6 text-center text-sm text-ink-soft">Confirm the AI-drafted spec to see a price.</p>}
           {!parsed.success && !result && <p className="rounded-lg border border-dashed border-thread p-6 text-center text-sm text-ink-soft">Fill the required fields to see a price.</p>}
           {result && !aiPending && <QuoteSummary result={result} pending={pending} />}
+          {data && !aiPending && !pending && <PriceCheck data={data}/>}
           {result && !aiPending && specJson && !pending && specJson===debounced && <Alternatives key={specJson} spec={JSON.parse(specJson)} blocked={!result.ok} apply={readOnly?undefined:next=>{reset(fromSpec(next),{keepDefaultValues:true});setTouched(true);setOverrides([])}}/>}
           {overrides.length > 0 && (
             <div className="rounded-lg border border-clay/30 bg-[#eef6ea] px-3 py-2 text-[12.5px]">

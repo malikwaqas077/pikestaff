@@ -13,6 +13,7 @@ WORKDIR /app
 COPY backend/pyproject.toml backend/uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 COPY backend/app ./app
+COPY backend/eval ./eval
 COPY --from=web /web/dist ./app/static
 RUN useradd -r -u 10001 pike && mkdir -p /data && chown pike /data
 USER pike

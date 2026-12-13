@@ -29,6 +29,10 @@ def log(
     after: Any = None,
     note: str = "",
 ) -> AuditEvent:
+    if isinstance(after, dict) and "model" in after:
+        model = str(after["model"]).lower()
+        provider = "replay" if "replay" in model else "cloud" if "anthropic" in model or "whisper" in model else "local"
+        after = {"provider": provider, "prompt": "none", "settings": {"temperature": 0} if provider == "local" else {"mode": provider}, **after}
     ev = AuditEvent(
         user=user, role=role, action=action, entity=entity, entity_id=entity_id, before=_jsonable(before), after=_jsonable(after), note=note
     )

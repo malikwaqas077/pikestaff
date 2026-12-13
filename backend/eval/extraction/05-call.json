@@ -1,0 +1,15 @@
+[
+  {
+    "condition": {
+      ">": [
+        {
+          "var": "derived.max_gsm"
+        },
+        550
+      ]
+    },
+    "effect": {
+      "action": "warn"
+    }
+  }
+]

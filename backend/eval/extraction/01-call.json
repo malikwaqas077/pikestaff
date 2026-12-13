@@ -1,0 +1,15 @@
+[
+  {
+    "condition": {
+      "==": [
+        {
+          "var": "spec.cover"
+        },
+        "pvc_coated"
+      ]
+    },
+    "effect": {
+      "action": "warn"
+    }
+  }
+]

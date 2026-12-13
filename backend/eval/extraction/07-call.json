@@ -1,0 +1,15 @@
+[
+  {
+    "condition": {
+      ">": [
+        {
+          "var": "derived.distinct_swatches"
+        },
+        24
+      ]
+    },
+    "effect": {
+      "action": "warn"
+    }
+  }
+]
