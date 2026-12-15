@@ -1,8 +1,8 @@
-# Pike Quote Builder: requirements
+# Pikestaff: requirements
 
 University of Suffolk × Pike Textiles KTP (ref 4856), technical task. Prepared by Waqas Ahmad, December 2026.
 
-This is the list of requirements the prototype was built against. Every requirement has an ID; tests are named after the IDs (for example `test_PRC_08_margin_floor`), and [traceability.md](traceability.md) is generated from the test results, so each line below can be followed to the tests that prove it.
+Pikestaff is the prototype's name; early versions were called Pike Quote Builder. Sections 6 to 8 are the requirements it was first built against on 11 December. Section 7a lists the requirements added on 12 December, after the core was working. Every requirement has an ID; most tests are named after the IDs (for example `test_PRC_08_margin_floor`), the section 7a tests are linked by a table in `scripts/trace.py`, and [traceability.md](traceability.md) is generated from the test results, so each line below can be followed to the tests that prove it.
 
 Priorities use MoSCoW: **Must**, **Should**, **Could**. All of them, Musts, Shoulds and Coulds, are built in this prototype.
 
@@ -34,9 +34,9 @@ It is an internal tool for Pike staff, not a customer portal. In the prototype t
 
 ## 4. Scope
 
-**In scope (built):** configure, price and quote screen; pricing engine with rules and rates as versioned data; breakdown with rule traceability; overrides with reasons; history, reopen, reproduce, PDF; admin screens for rates and rules with validation; approval workflow and roles; impact check against saved quotes; AI email-to-spec intake; unusual-order flags; rule suggestions from overrides; similar past quotes; JSON export and a documented REST API.
+**In scope (built):** configure, price and quote screen; pricing engine with rules and rates as versioned data; breakdown with rule traceability; overrides with reasons; history, reopen, reproduce, PDF; admin screens for rates and rules with validation; approval workflow and roles; impact check against saved quotes; AI email-to-spec intake; unusual-order flags; rule suggestions from overrides; similar past quotes; JSON export and a documented REST API. Added on 12 December: approval of flagged quotes, phone and contact-form intake, customer chat, knowledge capture, rules described in plain English, quoted against actual costs, and valid alternatives for blocked orders.
 
-**Out of scope (discussed in the design note):** ERP or accounts integration, customer portal, production-grade authentication (SSO), trained machine-learning models (there is no real Pike data to train on), shop-floor scheduling.
+**Out of scope (discussed in the design note):** ERP or accounts integration, a customer portal with accounts and order tracking (the chat and contact form only send a request), production-grade authentication (SSO), trained machine-learning models (there is no real Pike data to train on), shop-floor scheduling.
 
 ## 5. What a quote is
 
@@ -115,7 +115,7 @@ The engine derives: distinct swatches per book, swatches per page, pages per boo
 | QTE-02 | Line-by-line breakdown grouped as materials, labour, machine, setup, adjustments, margin, shipping, each with its source rule or rate and version | Must | Hover or click on a line shows where the number came from |
 | QTE-03 | Cost split chart (materials, labour, machine, setup, margin, shipping) | Should | Chart matches the breakdown totals |
 | QTE-04 | Export quote as a branded PDF suitable to send to a customer (customer version hides internal costs and margin) | Should | Two PDF views: internal and customer |
-| QTE-05 | Quote status: draft, issued, accepted, lost (with lost reason) | Should | Status change is logged |
+| QTE-05 | Quote status: draft, awaiting approval, approved, rejected, issued, accepted, lost (with lost reason) | Should | Status change is logged |
 
 ### Overrides (OVR)
 
@@ -179,6 +179,21 @@ None of the AI features produces or changes a price. Each one feeds the rules en
 | AI-03 | **Rule suggestions from overrides.** Find patterns in designer overrides and propose rules | Must | Deterministic mining by attribute (cover, binding, eco build, edge, swatch band, customer): at least 5 overrides, at least 70% in the same direction, median adjustment; an LLM may reword the explanation but numbers and the proposed rule come only from the mining step; admin can dismiss or turn a suggestion into a draft rule that goes through impact check and approval; at least 2 suggestions from the seeded data |
 | AI-04 | **Similar past quotes.** Show the 3 nearest past quotes with price per book and outcome | Could | Nearest neighbours on normalised spec features |
 
+## 7a. Added on 12 December
+
+These extend the first build. They use the same engine, versioning, approval flow and audit log.
+
+| ID | Requirement | Priority | Acceptance criteria |
+|---|---|---|---|
+| APR-01 | A quote that is unusual, has a low margin or has a large override needs a second person before it can be issued | Should | Thresholds are rates (margin below 25%, overrides moving the price more than 10%); the author cannot approve; editing an approved quote voids the approval |
+| ENQ-01 | An enquiry can start from an email, a phone call or the public contact form, through one extraction step | Should | The same checks apply to all three; the original text can be kept with the quote |
+| CHT-01 | A customer can describe an order in a guided chat, with a button or input for every question | Could | Creates a draft quote for staff; never shows a price; works without a model |
+| REQ-01 | Staff see new website requests straight away and can mark them as reviewed | Could | Counter in the header; the review is recorded in the audit log |
+| CAP-01 | A specialist's notes or recording can be turned into proposed rules | Should | Each proposal quotes its source sentence; unknown rates or options are flagged, not invented; accepted rules go through impact check and approval |
+| DSC-01 | An admin can describe a rule in plain English and have it drafted | Could | The engine reads the rule back and tries it on saved quotes; the admin confirms, corrects or discards it |
+| ACT-01 | Actual labour, machine time, fabric and waste can be recorded and compared with the quote | Should | A gap is reported only with at least 5 jobs, 70% in the same direction and a median of at least 3%; a change goes through approval |
+| FIX-01 | A blocked order is offered valid alternatives | Should | Up to three, ranked by fewest changes and then price, each checked by the engine |
+
 ## 8. Non-functional requirements
 
 | ID | Area | Requirement |
@@ -194,7 +209,7 @@ None of the AI features produces or changes a price. Each one feeds the rules en
 | NFR-09 | Testability | At least 90% line coverage on the pricing engine and rules evaluator; every M requirement traced to at least one test |
 | NFR-10 | Portability | Runs as a single Windows executable with no install, and as a Docker container |
 | NFR-11 | Observability | Structured logs for each pricing call (spec hash, versions, total, duration) |
-| NFR-12 | Privacy | Demo data contains no real customer details; enquiry text sent to the LLM is not stored beyond the extracted spec unless the user saves it |
+| NFR-12 | Privacy | Demo data contains no real customer details; pasted email text is not stored unless the user saves it with a quote. Contact-form and chat requests are stored so staff can act on them, and descriptions typed for a rule are kept in the audit log. Uploaded audio is not stored |
 
 ## 9. Assumptions to confirm with Pike
 

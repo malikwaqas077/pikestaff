@@ -24,11 +24,25 @@ OUT = ROOT / "docs" / "traceability.md"
 
 # Pytest names use test_PRC_08 (no word boundary before the prefix).
 # Playwright titles use PRC-08. The character after the number must not be another digit.
-ID_RE = re.compile(r"(CFG|PRC|RUL|QTE|OVR|HIS|ADM|WF|IMP|INT|AI|NFR)[-_](\d{2})(?!\d)")
-RANGE_RE = re.compile(r"\b(CFG|PRC|RUL|QTE|OVR|HIS|ADM|WF|IMP|INT|AI|NFR)-(\d{2})\.\.(\d{2})\b")
-PAIR_RE = re.compile(r"\b(CFG|PRC|RUL|QTE|OVR|HIS|ADM|WF|IMP|INT|AI|NFR)-(\d{2})/(\d{2})\b")
+ID_RE = re.compile(r"(CFG|PRC|RUL|QTE|OVR|HIS|ADM|WF|IMP|INT|AI|NFR|APR|ENQ|CHT|REQ|CAP|DSC|ACT|FIX)[-_](\d{2})(?!\d)")
+RANGE_RE = re.compile(r"\b(CFG|PRC|RUL|QTE|OVR|HIS|ADM|WF|IMP|INT|AI|NFR|APR|ENQ|CHT|REQ|CAP|DSC|ACT|FIX)-(\d{2})\.\.(\d{2})\b")
+PAIR_RE = re.compile(r"\b(CFG|PRC|RUL|QTE|OVR|HIS|ADM|WF|IMP|INT|AI|NFR|APR|ENQ|CHT|REQ|CAP|DSC|ACT|FIX)-(\d{2})/(\d{2})\b")
 DEF_RE = re.compile(r"^def (test_\w+)", re.M)
 PLAY_RE = re.compile(r"test\(\s*(?:`([^`]*)`|'([^']*)'|\"([^\"]*)\")")
+# Tests written on 12 December carry descriptive names, so they are linked here.
+LINKS = {
+    "APR-01": ["test_normal_quote_issues_directly", "test_override_beyond_threshold_is_flagged_and_cannot_be_issued", "test_low_margin_is_flagged",
+               "test_self_approval_is_blocked", "test_editing_an_approved_quote_voids_the_approval", "test_threshold_change_goes_through_approval_and_changes_the_outcome"],
+    "ENQ-01": ["test_enquiries", "test_offline_call"],
+    "CHT-01": ["test_chat", "test_offline_chat_every_question_has_buttons_or_an_input", "test_chat_works_without_a_model",
+               "test_chat_reply_with_money_or_new_numbers_falls_back_to_script"],
+    "REQ-01": ["test_new_requests_counter", "test_chat_request_stops_being_new_once_the_quote_moves_on"],
+    "CAP-01": ["test_capture", "test_capture_without_ai_rejects_free_text", "test_speech_capture"],
+    "DSC-01": ["test_draft_is_validated_and_tried_on_saved_quotes", "test_unknown_option_and_missing_rate_are_reported_not_guessed",
+               "test_correction_keeps_the_id_and_sends_the_feedback", "test_garbage_ai_output_is_rejected"],
+    "ACT-01": ["test_actuals"],
+    "FIX-01": ["test_fixes", "test_cheapest"],
+}
 ROW_RE = re.compile(r"^\| ([A-Z]{2,3}-\d{2}) \|")
 
 
@@ -69,7 +83,8 @@ def collect_tests() -> list[tuple[str, str, set[str]]]:
         for name in DEF_RE.findall(text):
             # The decorator line is not enough; take the function and the
             # following signature only. The name itself carries the IDs.
-            found.append((rel, name, ids_in(name)))
+            linked = {rid for rid, names in LINKS.items() if name in names}
+            found.append((rel, name, ids_in(name) | linked))
     for path in sorted((ROOT / "frontend").rglob("*.spec.ts")):
         text = path.read_text(encoding="utf-8")
         rel = path.relative_to(ROOT).as_posix()

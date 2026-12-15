@@ -1,20 +1,26 @@
-# Backend test report
+# Test report
 
-11 December 2026, local run on this machine.
+14 December 2026, local run on Linux with Python 3.13, against the code at commit 70dfe3c.
+
+| Suite | Result |
+|---|---|
+| Backend (pytest) | 182 passed, 0 failed |
+| Front-end units (Vitest) | 23 passed, 0 failed |
+| Browser journeys (Playwright, in Chrome) | 21 passed, 0 failed. Seven of these are axe checks for WCAG 2.2 AA, one for each of seven staff screens |
 
 ```text
-cd backend && uv run pytest --cov=app --cov-report=term --junitxml=../docs/test-report/backend-junit.xml
+cd backend && uv run pytest --cov=app --junitxml=../docs/test-report/backend-junit.xml
+cd frontend && npm run build && npm test
+cd frontend && npm run e2e
 ```
-
-137 passed, 0 failures. Run again after the HIS-04 test was given its own ID in the name (the assertions were already there, inside the reopen test).
 
 | Package | Statements | Missed | Cover |
 |---|---:|---:|---:|
-| app/engine/ (pricing, rules, validation, models) | 1018 | 74 | 93% |
-| app/ overall | 2739 | 261 | 90% |
+| app/engine/ (pricing, rules, validation, models) | 1018 | 66 | 94% |
+| app/ overall | 3945 | 334 | 92% |
 
-The CI gate is 90% line coverage on `app/engine/`. This run is 93%, checked with `coverage report --include="app/engine/*" --fail-under=90`.
+CI requires at least 90% line coverage on `app/engine/`.
 
-`docs/traceability.md` is generated from these results. Requirements with no test name of their own are CFG-01, QTE-01, QTE-02, QTE-03, and NFR-02 plus NFR-04 to NFR-12. Several of those are covered in behaviour by a test filed under a neighbouring ID (the example quote checks the total and the line sources; the cost chart has a component test). The NFR rows are the README, the Docker image, the executable and the CI workflow rather than a pytest function.
+The AI tests use fake or stored answers, so they check the validation around the model and say nothing about how accurate a live model is. The axe checks do not cover the Capture page, the customer chat or the contact form. The Windows executable is built in CI and is not exercised by these tests.
 
-Front-end unit tests and the Playwright journeys were run in the build session earlier the same day (16 unit tests, then 16 end-to-end including axe on every screen). They are not in the JUnit file above, so the traceability report marks them "named".
+`docs/traceability.md` links requirements to tests. A few requirements have no test of their own and are marked "none" there. Front-end tests are marked "named" because only the pytest results are read by the script.

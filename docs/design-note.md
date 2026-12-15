@@ -8,7 +8,7 @@ This note is the answer to the brief's fifth ask: how configuration and costing 
 
 Sam (the demo designer) fills in a sample-book spec: book type, size, binding, cover, swatches, colourways, number of books, date wanted. The screen does not contain a price formula. Each change is sent to `POST /api/price`, and the total that comes back is what the engine calculated. On the worked example that total is £1,330.55 ex VAT, £26.61 a book.
 
-The breakdown under the total is one line per cost. Each line names the rate or the rule that produced it, and the version of that rate or rule. A designer who disagrees types a new figure and a reason. The original line stays visible. The reason is stored, and later mined for rule suggestions. Nothing is priced by the model that reads customer emails. That model only drafts a spec, and the designer has to press Confirm spec before a price appears.
+The breakdown under the total is one line per cost. Each line names the rate or the rule that produced it, and the version of that rate or rule. A designer who disagrees types a new figure and a reason. The original line stays visible. The reason is stored, and later mined for rule suggestions. No AI model sets a price. A model can draft a spec from an email, a call or a form, and the designer has to press Confirm spec before a price appears.
 
 ## One function does the pricing
 
@@ -37,15 +37,19 @@ A spec the rules block comes back with no price and a message that names the rul
 
 The starting data is two YAML files, `backend/app/seed/seed_rules.yaml` and `backend/app/seed/seed_rates.yaml`. The first time the app starts, those files become rule set version 1 and rate set version 1 in SQLite. After that the database is what the engine loads. The YAML remains the export format: an admin can download a version and import it back as a new draft.
 
-A rule is a record: an id such as `R-001`, a JSON Logic condition, a typed effect, and the sentence the designer sees. Effects are `block`, `warn`, `split_volumes`, `add_line`, `multiply` and `set_option`. A rate is a key, a number, a unit and an allowed range. `worker_rate` is a rate. "More than 40 distinct swatches, so split the set" is a rule. Neither is written in the React code.
+A rule is a record: an id such as `R-001`, a JSON Logic condition, a typed effect, and the sentence the designer sees. There are ten effects: `block`, `warn`, `info`, `disallow`, `set_limit`, `set_flags`, `add_complexity`, `labour_multiplier`, `add_line` and `rush_surcharge`. A rate is a key, a number, a unit and an allowed range. `worker_rate` is a rate. "Limit the distinct swatches in a volume" is a rule (`R-001`, effect `set_limit`), and the 40 it uses is the rate `max_swatches_per_book`. The engine splits the set when a limit is passed. Neither is written in the React code.
 
-The rules screen is a condition builder. Alex picks "Binding is Ring" and "Number of books is over 500" from lists, writes the message the designer will see, and saves a draft. The screen turns that into JSON Logic. Nobody is asked to type a condition by hand, though the stored form is still the JSON, so it can be diffed and exported.
+The rules screen is mainly a condition builder. Alex picks "Binding is Ring" and "Number of books is over 500" from lists, writes the message the designer will see, and saves a draft. The screen turns that into JSON Logic. Nobody is asked to type a condition by hand, though the stored form is still the JSON, so it can be diffed and exported.
+
+Two other routes lead to the same draft. Alex can describe a rule in plain English, or paste notes or upload a recording of a specialist talking. A model proposes the rule in the engine's format. Code then checks it against the options, derived values and rates that exist. A rule that needs a rate nobody has set is flagged, not given an invented number. The engine reads the rule back in plain English before Alex accepts it. An accepted rule is still only a draft.
 
 ## Versions, and a second person
 
-A live version is not edited in place. Alex saves a draft. Drafts do not change any price. He then runs the impact check, which re-prices every saved quote against the draft and lists how many totals move, the shift in value, the biggest movers, and any golden quotes that would change. Golden quotes are the ten hand-checked references, shown under a warning of their own.
+A live version is not edited in place. Alex saves a draft. Drafts do not change any price. He then runs the impact check, which re-prices every saved quote against the draft and lists how many totals move, the shift in value, the biggest movers, and any golden quotes that would change. Golden quotes are the ten reference quotes, shown under a warning of their own.
 
 Jo, a different user, approves or rejects. The author of the draft cannot approve it. A rejection needs a reason, and the live set stays as it was. On approval the new version becomes the one `price()` loads for new quotes. Old quotes keep the version numbers they were saved with. Reopening one recalculates with those versions, so the total does not move. Pricing it again on purpose uses the live versions, and the total moves by whatever the approved change did.
+
+Quotes have a similar check. If a quote looks unusual against past quotes, its margin is under 25%, or overrides move it by more than 10%, someone other than its author has to approve it before it can be issued. The two percentages are rates, so they are versioned and approved like any other. Editing an approved quote voids the approval.
 
 The audit log is append-only. It records the draft, the submission, the approval or rejection, and every override.
 
@@ -53,11 +57,13 @@ In this prototype the three people are a menu: Sam the designer, Alex the rules 
 
 Designers do not edit rules. They override a price and say why. Those overrides are how the rule set is meant to improve. A miner groups them by cover, binding, eco build, edge, swatch band and customer. A pattern becomes a suggestion when there are at least five overrides and at least 70% go the same way. The suggested adjustment is the median of those overrides. A language model may reword the explanation. It does not choose the number or the condition. Turning the suggestion into a rule creates a draft, which then takes the same impact check and the same second-person approval as a rate change.
 
+Finished jobs give a second source of evidence. Staff record the actual labour, machine time, fabric and waste on an accepted quote. When at least five similar jobs miss the estimate, 70% of them in the same direction, with a median gap of 3% or more, the app suggests a change to the stage time. That is a draft as well.
+
 ## How a change is tested before it goes live
 
-The impact report is the check against history. On top of that, ten golden quotes are fixtures in `backend/tests/golden/`. Each stores the spec, the versions and the total to the penny. The three-piece suite example is one of them. If a draft would move a golden quote, the approval page says so before the Approve button.
+The impact report is the check against history. On top of that, ten golden quotes are fixtures in `backend/app/seed/golden/`. Each stores the spec, the versions and the total to the penny. The three-piece suite example is one of them, and its total is also checked against a separate line-by-line calculation that does not use the engine. If a draft would move a golden quote, the approval page says so before the Approve button.
 
-Property tests sit under the examples. More books never raise the price per book. Adding a colourway never lowers the total. A blocked spec has no price. The same spec priced twice is the same result. CI fails the build if line coverage on `app/engine/` falls under 90%. It is 93% on the last local run.
+Property tests sit under the examples. More books never raise the price per book, before shipping. Adding a colourway never lowers the total. A blocked spec has no price. The same spec priced twice is the same result. CI fails the build if line coverage on `app/engine/` falls under 90%. It was 94% on the run of 14 December.
 
 Invalid rule files are refused before they can be saved: unknown operator, unknown variable, wrong type, missing message, two limits that contradict, volume breaks that overlap, a rate outside its range, a margin floor set above the default margin.
 

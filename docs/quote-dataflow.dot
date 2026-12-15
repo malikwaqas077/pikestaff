@@ -4,8 +4,8 @@ digraph Flow {
          label=<<b>Data flow for one quote</b>>, labelloc=t];
   node [shape=box, style="rounded,filled", fillcolor=white, color="#1f2a44", fontname="Helvetica", fontsize=10.5];
   edge [fontname="Helvetica", fontsize=9, color="#3b4766"];
-  email [label="Customer email\n(optional)", shape=note, fillcolor="#fdf0d5"];
-  ai [label="AI intake\ndraft spec +\nconfidence + source", fillcolor="#fffaf0"];
+  email [label="Enquiry (optional):\nemail, call, form or chat", shape=note, fillcolor="#fdf0d5"];
+  ai [label="Intake\ndraft spec +\nconfidence + source", fillcolor="#fffaf0"];
   form [label="Designer checks\nthe form\n(Confirm spec)"];
   api [label="POST /api/price\n(Pydantic validation)"];
   load [label="Load LIVE\nrule set vN +\nrate set vM"];
@@ -15,9 +15,11 @@ digraph Flow {
   ui [label="Breakdown, chart,\nrules panel, flags"];
   ov [label="Override\n(reason required)"];
   save [label="Save: spec + vN/vM\n+ as_of + overrides\n+ full result"];
+  appr [label="Flagged? A second\nperson approves"];
+  iss [label="Issue\n(PDF, JSON)"];
   re [label="Reopen later:\nrecompute with vN/vM\n→ identical total", fillcolor="#e5ecdc"];
   email -> ai -> form -> api -> load -> eng -> res -> ins -> ui;
   ui -> ov [style=dashed];
   ov -> api [style=dashed, label="re-price with the override"];
-  ui -> save -> re;
+  ui -> save -> appr -> iss -> re;
 }

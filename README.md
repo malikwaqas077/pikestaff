@@ -11,7 +11,7 @@ Built by Waqas Ahmad as the technical task for the University of Suffolk × Pike
 | **Customer chat** | <https://waqas-thinkcentre-m91p.tail92ae0.ts.net/pikequote/chat> |
 | **Customer enquiry form** | <https://waqas-thinkcentre-m91p.tail92ae0.ts.net/pikequote/contact> |
 
-> All costs are estimates and all data is synthetic: about 200 past quotes plus 10 hand-checked reference quotes. No real customer appears anywhere. The Pike Textiles name and logo belong to Pike Textiles and are used only for this interview prototype.
+> All costs are estimates and all data is synthetic: about 200 past quotes plus 10 reference quotes. No real customer appears anywhere. The Pike Textiles name and logo belong to Pike Textiles and are used only for this interview prototype.
 
 ![Pikestaff quote screen, with the worked example priced](docs/screenshot-configure.png)
 

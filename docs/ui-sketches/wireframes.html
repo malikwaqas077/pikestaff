@@ -4,7 +4,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8" />
-<title>Pike Quote Builder: wireframes</title>
+<title>Pikestaff: wireframes</title>
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; background: #f4f4f2; font: 13px/1.35 "Comic Sans MS", "Comic Neue", "Segoe Print", "Chalkboard SE", system-ui, sans-serif; color: #333; }
@@ -47,9 +47,9 @@
 <section id="01-configure">
   <h1>1. Configure</h1>
   <p class="sub">The core screen. Form on the left, live price on the right (screen 2). Options come from the live rule set.</p>
-  <div class="bar"><div class="logo"></div><b>Pike Quote Builder</b><span class="tab on">Quote</span><span class="tab">History</span><span class="tab">Rates</span><span class="tab">Rules</span><span class="tab">Approvals</span><span class="tab">Insights</span><span class="tab">Audit</span><span class="grow"></span><span class="chip">rules v1 · rates v1</span><span class="in sel" style="width:150px">Demo user: Sam</span></div>
+  <div class="bar"><div class="logo"></div><b>Pikestaff</b><span class="tab on">Quote</span><span class="tab">History</span><span class="tab">Rates</span><span class="tab">Rules</span><span class="tab">Capture</span><span class="tab">Approvals</span><span class="tab">Insights</span><span class="tab">Audit</span><span class="grow"></span><span class="chip">rules v1 · rates v1</span><span class="in sel" style="width:150px">Demo user: Sam</span></div>
   <div class="row" style="margin-bottom:10px"><div class="grow"><b style="font-size:17px">New quote</b><div class="note">re-prices on every change, ~250 ms debounce</div></div><span class="btn">Load example</span><span class="btn">Blank</span><span class="btn">Save draft</span><span class="btn dark">Issue quote</span></div>
-  <div class="dash" style="margin-bottom:10px">✦ Start from a customer email (AI draft) ▾ <span class="note">collapsed by default, see screen 9</span></div>
+  <div class="dash" style="margin-bottom:10px">✦ Start from an enquiry (AI draft) ▾ <span class="note">collapsed by default, see screen 9</span></div>
   <div class="row">
     <div class="col" style="flex:1.5">
       <div class="box"><b>Customer and delivery</b>
@@ -59,7 +59,7 @@
       <div class="box"><b>Book</b>
         <div class="row" style="margin-top:6px"><div class="f"><i>Book type</i><div class="in sel">Swatch book</div></div><div class="f"><i>Size</i><div class="in sel">A4</div></div><div class="f"><i>Swatch size</i><div class="in sel">100×100</div></div><div class="f"><i>Per page</i><div class="in">auto</div></div></div>
         <div class="row" style="margin-top:6px"><div class="f"><i>Edge</i><div class="in sel">Pinked</div></div><div class="f"><i>Cover</i><div class="in sel">Bookcloth</div></div><div class="f"><i>Binding</i><div class="in sel">Screw post</div></div><div class="f"><i>Graphics</i><div class="in sel">Foil block</div></div></div>
-        <div class="row" style="margin-top:6px"><div class="in grow">☐ Eco build (PVC-free, glue-free)</div><div class="in grow">☑ Swatch labels</div><div class="in grow">☐ Mock-up first</div></div>
+        <div class="row" style="margin-top:6px"><div class="in grow">☐ Eco build</div><div class="in grow">☑ Swatch labels</div><div class="in grow">☐ Mock-up first</div></div>
         <div class="note">options a rule disallows are greyed out (e.g. PVC cover when Eco build is on)</div>
       </div>
       <div class="box"><b>Fabrics and colourways · 24 distinct swatches</b>
@@ -212,9 +212,9 @@
 
 <!-- 9. AI intake panel -->
 <section id="09-ai-intake">
-  <h1>9. AI intake panel (on Configure)</h1>
+  <h1>9. Enquiry intake panel (on Configure)</h1>
   <p class="sub">Paste an enquiry; the model fills spec fields only, each with a confidence and the words it came from. Nothing is priced until the designer confirms.</p>
-  <div class="box amber"><b>✦ Start from a customer email [AI draft]</b> ▴
+  <div class="box amber"><b>✦ Start from an enquiry [AI draft]</b> ▴
     <div style="margin:6px 0">Try a synthetic enquiry: <span class="btn">Clear</span> <span class="btn">Vague</span> <span class="btn">Contradictory</span></div>
     <div class="in" style="height:90px">Subject: Sample books for our AW27 upholstery range … 60 A4 swatch books by 26 January 2027 …</div>
     <div class="row" style="margin-top:6px"><span class="btn dark">✦ Draft the spec</span><span class="note grow">the email is untrusted data: instructions inside it are ignored; the model can only return the spec schema; rate-limited; text not stored</span></div>
@@ -222,6 +222,29 @@
   </div>
   <div class="box amber" style="margin-top:10px"><div class="row"><span class="grow"><b>Check the AI draft before pricing.</b> Amber fields are medium/low confidence; hover a badge for the source words.</span><span class="btn dark">Confirm spec</span></div></div>
   <div class="row" style="margin-top:10px"><div class="f"><i>Number of books <span class="chip">AI · high</span></i><div class="in">60</div></div><div class="f"><i>Cover <span class="chip">AI · medium</span></i><div class="in sel amber">Bookcloth</div></div><div class="f"><i>Cover graphics <span class="chip">AI · medium</span></i><div class="in sel amber">Foil block</div><span class="note">hover: “our logo foil blocked”</span></div><div class="f"><i>Eco build</i><div class="in">☐</div></div></div>
+</section>
+
+<!-- 10. Customer chat -->
+<section id="10-customer-chat">
+  <h1>10. Customer chat (public page)</h1>
+  <p class="sub">Every question has a button or an input. The rules decide each step. The customer never sees a price.</p>
+  <div class="row"><div class="col" style="flex:2"><div class="box"><b>Sample book request</b> · step 4 of 12
+    <div class="warn">Which page size would you like?</div>
+    <div class="row"><span class="btn">A5</span><span class="btn dark">A4</span><span class="btn">A3</span></div>
+    <div class="warn">What size should each swatch be?</div>
+    <div class="row"><span class="btn">75 × 75</span><span class="btn">100 × 100</span><span class="btn">150 × 150</span></div>
+    <div class="row" style="margin-top:8px"><div class="in grow">Or type in your own words</div><span class="btn dark">Send</span></div>
+    <div style="margin-top:8px"><span class="btn">Talk to a person</span></div></div></div>
+  <div class="col" style="flex:1"><div class="box"><b>Your request so far</b><div class="lines"><div><span>Book</span><span>Swatch book</span></div><div><span>Quantity</span><span>50</span></div><div><span>Page size</span><span>A4</span></div></div><div class="note">sent to staff as a draft quote; appears in the header's New requests count</div></div></div></div>
+</section>
+
+<!-- 11. Capture knowledge -->
+<section id="11-capture-knowledge">
+  <h1>11. Capture knowledge (rules admin)</h1>
+  <p class="sub">A specialist's own words become proposed rules. Each one shows the sentence it came from.</p>
+  <div class="row"><div class="col" style="flex:1"><div class="box"><b>Transcript</b> <span class="btn">Upload recording</span> <span class="btn">Paste notes</span><div class="lines"><div><span>00:12</span><span>“Anything heavy needs the thicker board …”</span></div><div><span>00:31</span><span>“… and I always allow extra for that”</span></div></div><span class="btn dark" style="margin-top:8px">Propose rules</span></div></div>
+  <div class="col" style="flex:1"><div class="box amber"><b>Proposed rule 1</b> · from 00:12<div class="dash" style="margin:4px 0">If fabric weight is over the heavy threshold, warn</div><span class="btn">Edit</span> <span class="btn">Reject</span> <span class="btn dark">Accept</span></div>
+  <div class="box amber"><b>Proposed rule 2</b> · from 00:31<div class="warn">Needs a rate that does not exist yet</div><span class="btn">Edit</span> <span class="btn">Reject</span></div><div class="note">accepted rules become a draft → Approvals (screen 6)</div></div></div>
 </section>
 
 </body>

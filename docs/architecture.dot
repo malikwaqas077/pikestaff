@@ -9,21 +9,24 @@ digraph PikeQuote {
     ui_cfg   [label="Configure & Quote\n(live price, breakdown,\nrules panel, overrides)"];
     ui_hist  [label="History\n(search, reopen,\nreproduce, re-price)"];
     ui_admin [label="Admin: Rates & Rules\n(condition builder,\noptions, import/export)"];
-    ui_appr  [label="Approvals\n(diff + impact report)"];
-    ui_ins   [label="Insights & Audit\n(AI-02/03/04, charts,\nappend-only log)"];
-    ui_ai    [label="AI intake panel\n(paste email → draft spec\n→ Confirm spec)", fillcolor="#fffaf0", color="#8a5a00"];
+    ui_appr  [label="Approvals\n(quotes waiting,\nrule/rate diff + impact)"];
+    ui_ins   [label="Insights & Audit\n(suggestions, quote vs\nactual, append-only log)"];
+    ui_ai    [label="Enquiry intake\n(email, call, form → draft\nspec → Confirm spec)", fillcolor="#fffaf0", color="#8a5a00"];
+    ui_cap   [label="Capture & Describe\n(notes, recordings, plain\nEnglish → draft rules)", fillcolor="#fffaf0", color="#8a5a00"];
+    ui_cust  [label="Customer pages\n(chat, contact form;\nno prices shown)", fillcolor="#fffaf0", color="#8a5a00"];
   }
 
   subgraph cluster_api { label=<<b>API layer</b>  FastAPI + Pydantic v2 · OpenAPI at /docs · demo roles (X-Pike-User) · AI rate limiter>; style="rounded,filled"; fillcolor="#efe8dc"; color="#8a5a2b";
-    api [label="/api/price · /api/quotes · /api/knowledge/{rules|rates} · /api/intake · /api/insights · /api/audit", shape=box, width=9];
+    api [label="/api/price · /api/quotes · /api/knowledge/{rules|rates} · /api/intake · /api/insights · /api/audit\n/api/approvals · /api/enquiries · /api/chat · /api/capture · /api/rules/describe · /api/actuals · /api/alternatives", shape=box, width=9];
   }
 
   subgraph cluster_svc { label=<<b>Application services</b>>; style="rounded,filled"; fillcolor="#f5efe5"; color="#8a5a2b";
-    s_quote [label="QuoteService\nsave · reproduce · re-price\nstatus · PDF · JSON export"];
+    s_quote [label="Quotes & approval\nsave · reproduce · re-price\nsecond-person check · PDF · JSON"];
     s_know  [label="Knowledge service\ndrafts · validation · submit\napprove (not the author) · diff"];
     s_imp   [label="ImpactService\nre-price every saved quote\nwith the draft swapped in"];
-    s_ins   [label="InsightService\nrobust z-score flags · override\nmining (lift) · nearest neighbours"];
-    s_intake[label="IntakeService\nschema-constrained extraction\nvalidates every value", fillcolor="#fffaf0", color="#8a5a00"];
+    s_ins   [label="InsightService\nrobust z-score flags · override\nmining (lift) · nearest neighbours\nquote vs actual"];
+    s_fix   [label="Alternatives\nsearches for valid specs,\neach priced by the engine"];
+    s_intake[label="AI drafting\nintake · chat · capture · describe\nschema + live options checked", fillcolor="#fffaf0", color="#8a5a00"];
   }
 
   subgraph cluster_core { label=<<b>Domain core</b>  pure Python, no I/O<br/><font point-size="10">price(spec, rules, rates, as_of, overrides) → result with full trace</font>>; style="rounded,filled"; fillcolor="#e5ecdc"; color="#4f6b3a";
@@ -39,14 +42,14 @@ digraph PikeQuote {
     db_a [label="Audit log\n(append-only)", shape=cylinder];
   }
 
-  llm [label="Anthropic Claude API\n(model from PIKE_LLM_MODEL)\nfills spec fields & rewords text only\nnever produces a price", shape=box, style="rounded,filled,dashed", fillcolor="#fdf0d5", color="#8a5a00"];
+  llm [label="Anthropic Claude API\ndrafts spec fields and rules,\nrewords text\nnever produces a price", shape=box, style="rounded,filled,dashed", fillcolor="#fdf0d5", color="#8a5a00"];
   seed [label="Seed YAML\nseed_rules.yaml · seed_rates.yaml\n(estimates, loaded as v1)", shape=note, fillcolor="#ffffff"];
 
-  {ui_cfg ui_hist ui_admin ui_appr ui_ins ui_ai} -> api [color="#2f5d8a"];
-  api -> {s_quote s_know s_imp s_ins s_intake};
-  s_quote -> eng; s_imp -> eng; s_know -> val; eng -> jl; val -> jl;
+  {ui_cfg ui_hist ui_admin ui_appr ui_ins ui_ai ui_cap ui_cust} -> api [color="#2f5d8a"];
+  api -> {s_quote s_know s_imp s_ins s_fix s_intake};
+  s_quote -> eng; s_imp -> eng; s_fix -> eng; s_know -> val; eng -> jl; val -> jl;
   s_know -> db_k [ltail=cluster_svc, lhead=cluster_db, label="  read / write (SQLAlchemy sessions)\n  every change also written to the audit log", penwidth=1.6];
-  s_intake -> llm [style=dashed, label="untrusted email in,\nJSON schema out"];
+  s_intake -> llm [style=dashed, label="untrusted text in,\nJSON schema out"];
   seed -> db_k [label="first run", constraint=false];
   {rank=same; s_intake; llm}
   {rank=same; db_k; db_q; db_o; db_a; seed}

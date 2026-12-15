@@ -4,6 +4,8 @@ Working directory: `pike-ktp/pike-quote`.
 
 ## Prompts I sent
 
+Spelling is lightly tidied in prompts 1 to 4. The pasted chat transcript in prompt 4 and the API key in prompt 3 are left out.
+
 1. "Okay, can you please give me a summary of whatever we have done so far in this project so I can feed it to the Claude app of my phone, and we can have all the context of what we have built so far, and we can just have a chat with it. What do you think, should we just take it from here?"
 2. "Ok tell me the end user chat bot where is it?"
 3. "Ok the chatbot is not very interactive and why don't we have real Claude API key used [API key redacted] i have created this one for you pike-ktp"
@@ -16,6 +18,7 @@ Working directory: `pike-ktp/pike-quote`.
 7. "when we add the rule should we not also give option to describe it in plain english and Ai will try to make the tentative rule itself and you will than confirm that this is correct or not ?"
 8. "can you please use pike real logo and everything"
 9. "can we name qoute builder, proper", then "i mean to say this suggest me some proper name which are easy to remmeber and we will not keeping saying this generic name pike quote builder", then "go for pikestaff"
+10. "can you please push everything to git and create a readme"
 
 ## What changed as a result
 

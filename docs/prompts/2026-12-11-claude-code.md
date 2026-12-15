@@ -4,15 +4,17 @@ Session `513b0c07-d643-45b6-87ed-f0381322ffa8`. Working directory ended in `pike
 
 ## Prompts I sent
 
-1. At 14:33 UTC.
+Times are UTC.
 
-   do you think you can get this finish on your own: https://claude.ai/artifact/RUE46sNRSGisSAK8RWxqLp#70b2bf10-e579
+14:33
 
-   That link is the Claude document "Pike Textiles Quote Builder: requirements and build spec" for the University of Suffolk × Pike Textiles KTP technical task, ref 4856.
+> do you think you can get this finish on your own: https://claude.ai/artifact/RUE46sNRSGisSAK8RWxqLp#70b2bf10-e579
 
-2. At 14:37 UTC, after the assistant said it could build the spec and listed the things only I can do (a public GitHub repo, an API key, a clean Windows test, and sending the email).
+That link is the Claude document "Pike Textiles Quote Builder: requirements and build spec" for the University of Suffolk × Pike Textiles KTP technical task, ref 4856.
 
-   Yes please go on start with it
+14:37, after the assistant said it could build the spec and listed the things only I can do (a public GitHub repo, an API key, a clean Windows test, and sending the email).
+
+> Yes please go on start with it
 
 I did not send any further instructions. The rest of the session was the assistant building from that spec.
 
