@@ -1,0 +1,85 @@
+digraph C4 {
+graph [fontname="Ubuntu" splines=true pad=0.15 bgcolor="white" outputorder=nodesfirst];
+node [fontname="Ubuntu"]; edge [fontname="Ubuntu" color="#3c5f6b" penwidth=1.2 arrowsize=0.7];
+sys [pos="312.0,376.0!" width=8.667 height=7.111 fixedsize=true shape=box style="rounded,dashed" fillcolor="none" color="#12627a" penwidth=1.4 label=""];
+sys_t [pos="312.0,618!" width=8.333 height=0.250 fixedsize=true shape=plaintext label=<<table border="0" cellpadding="0" fixedsize="true" width="600" height="16"><tr><td align="left" width="600"><font point-size="12" color="#0e4a5c"><b>Pikestaff</b></font><font point-size="9" color="#3c5f6b">   [Software system]</font></td></tr></table>>];
+be [pos="388.0,315.0!" width=6.000 height=5.083 fixedsize=true shape=box style="rounded,filled" fillcolor="#e6f0f1" color="#9fc2c8" penwidth=1.4 label=""];
+be_t [pos="388.0,484!" width=5.667 height=0.250 fixedsize=true shape=plaintext label=<<table border="0" cellpadding="0" fixedsize="true" width="408" height="16"><tr><td align="left" width="408"><font point-size="12" color="#0e4a5c"><b>Back end</b></font><font point-size="9" color="#3c5f6b">   [Container: Python 3, one process]</font></td></tr></table>>];
+designer [pos="72,724!" width=1.500 height=0.889 fixedsize=true shape=box style="rounded,filled" fillcolor="#0e4a5c" color="#0e4a5c" penwidth=1.5 label=<<table border="0" cellpadding="0" cellspacing="2">
+<tr><td><font point-size="12" color="white"><b>Designer</b></font></td></tr>
+<tr><td><font point-size="8.5" color="#c9dde0">[Person]</font></td></tr>
+<tr><td><font point-size="9.5" color="white">Specifies and prices<br/>sample books</font></td></tr></table>>];
+admin [pos="190,724!" width=1.500 height=0.889 fixedsize=true shape=box style="rounded,filled" fillcolor="#0e4a5c" color="#0e4a5c" penwidth=1.5 label=<<table border="0" cellpadding="0" cellspacing="2">
+<tr><td><font point-size="12" color="white"><b>Rules admin</b></font></td></tr>
+<tr><td><font point-size="8.5" color="#c9dde0">[Person]</font></td></tr>
+<tr><td><font point-size="9.5" color="white">Keeps the rules<br/>and rates up to date</font></td></tr></table>>];
+approver [pos="308,724!" width=1.500 height=0.889 fixedsize=true shape=box style="rounded,filled" fillcolor="#0e4a5c" color="#0e4a5c" penwidth=1.5 label=<<table border="0" cellpadding="0" cellspacing="2">
+<tr><td><font point-size="12" color="white"><b>Approver</b></font></td></tr>
+<tr><td><font point-size="8.5" color="#c9dde0">[Person]</font></td></tr>
+<tr><td><font point-size="9.5" color="white">Approves changes<br/>and unusual quotes</font></td></tr></table>>];
+customer [pos="426,724!" width=1.500 height=0.889 fixedsize=true shape=box style="rounded,filled" fillcolor="#0e4a5c" color="#0e4a5c" penwidth=1.5 label=<<table border="0" cellpadding="0" cellspacing="2">
+<tr><td><font point-size="12" color="white"><b>Customer</b></font></td></tr>
+<tr><td><font point-size="8.5" color="#c9dde0">[Person]</font></td></tr>
+<tr><td><font point-size="9.5" color="white">Asks for a<br/>sample book</font></td></tr></table>>];
+erp [pos="562,724!" width=1.639 height=0.889 fixedsize=true shape=box style="rounded,filled,dashed" fillcolor="white" color="#8aa3aa" penwidth=1.5 label=<<table border="0" cellpadding="0" cellspacing="2">
+<tr><td><font point-size="12" color="#3c5f6b"><b>ERP or accounts</b></font></td></tr>
+<tr><td><font point-size="8.5" color="#3c5f6b">[External system, later]</font></td></tr>
+<tr><td><font point-size="9.5" color="#3c5f6b">Takes issued<br/>quotes as JSON</font></td></tr></table>>];
+spa [pos="250,555!" width=5.278 height=1.028 fixedsize=true shape=box style="rounded,filled" fillcolor="#12627a" color="#12627a" penwidth=1.5 label=<<table border="0" cellpadding="0" cellspacing="2">
+<tr><td><font point-size="13" color="white"><b>Web front end</b></font></td></tr>
+<tr><td><font point-size="8.5" color="white">[Container: React 19, TypeScript, Vite]</font></td></tr>
+<tr><td><font point-size="9.5" color="white">Staff screens: quote, history, rates, rules, approvals,<br/>insights, audit. Customer chat and contact form.<br/>Holds no prices and no rules.</font></td></tr></table>>];
+api [pos="440,425!" width=3.056 height=0.917 fixedsize=true shape=box style="rounded,filled" fillcolor="#12627a" color="#12627a" penwidth=1.5 label=<<table border="0" cellpadding="0" cellspacing="2">
+<tr><td><font point-size="13" color="white"><b>REST API</b></font></td></tr>
+<tr><td><font point-size="8.5" color="white">[Component: FastAPI, Pydantic]</font></td></tr>
+<tr><td><font point-size="9.5" color="white">Checks every input and role.<br/>Documents itself at /docs</font></td></tr></table>>];
+svc [pos="440,312!" width=3.056 height=0.917 fixedsize=true shape=box style="rounded,filled" fillcolor="#12627a" color="#12627a" penwidth=1.5 label=<<table border="0" cellpadding="0" cellspacing="2">
+<tr><td><font point-size="13" color="white"><b>Application services</b></font></td></tr>
+<tr><td><font point-size="8.5" color="white">[Component: Python]</font></td></tr>
+<tr><td><font point-size="9.5" color="white">Quotes, versions, approval, impact,<br/>insight, PDFs, AI drafting</font></td></tr></table>>];
+engine [pos="277,185!" width=2.500 height=0.917 fixedsize=true shape=box style="rounded,filled" fillcolor="#3d7020" color="#3d7020" penwidth=1.5 label=<<table border="0" cellpadding="0" cellspacing="2">
+<tr><td><font point-size="13" color="white"><b>Pricing engine</b></font></td></tr>
+<tr><td><font point-size="8.5" color="white">[Component: pure Python, Decimal]</font></td></tr>
+<tr><td><font point-size="9.5" color="white">price(spec, rules, rates) → quote.<br/>No database, clock or network</font></td></tr></table>>];
+eval [pos="510,185!" width=2.361 height=0.917 fixedsize=true shape=box style="rounded,filled" fillcolor="#3d7020" color="#3d7020" penwidth=1.5 label=<<table border="0" cellpadding="0" cellspacing="2">
+<tr><td><font point-size="13" color="white"><b>Rule evaluator</b></font></td></tr>
+<tr><td><font point-size="8.5" color="white">[Component: JSON Logic]</font></td></tr>
+<tr><td><font point-size="9.5" color="white">Tests each rule's condition.<br/>Fixed operators, no eval</font></td></tr></table>>];
+db [pos="90,312!" width=2.000 height=1.167 fixedsize=true shape=box style="rounded,filled" fillcolor="white" color="#12627a" penwidth=1.5 label=<<table border="0" cellpadding="0" cellspacing="2">
+<tr><td><font point-size="13" color="#0e4a5c"><b>Knowledge store</b></font></td></tr>
+<tr><td><font point-size="8.5" color="#3c5f6b">[Container: SQLite, SQLAlchemy]</font></td></tr>
+<tr><td><font point-size="9.5" color="#0e4a5c">Rule and rate versions,<br/>quotes, overrides, actuals,<br/>append-only audit log</font></td></tr></table>>];
+claude [pos="478,48!" width=3.056 height=0.889 fixedsize=true shape=box style="rounded,filled,dashed" fillcolor="white" color="#8aa3aa" penwidth=1.5 label=<<table border="0" cellpadding="0" cellspacing="2">
+<tr><td><font point-size="12" color="#3c5f6b"><b>Claude API</b></font></td></tr>
+<tr><td><font point-size="8.5" color="#3c5f6b">[External system: Anthropic]</font></td></tr>
+<tr><td><font point-size="9.5" color="#3c5f6b">Drafts specs, rules and replies.<br/>Optional: pricing works without it</font></td></tr></table>>];
+legend [pos="100,44!" width=2.639 height=1.389 fixedsize=true shape=plaintext label=<<table border="0" cellborder="0" cellspacing="2" cellpadding="1">
+<tr><td colspan="2" align="left"><font point-size="10" color="#0e4a5c"><b>Key</b></font></td></tr>
+<tr><td bgcolor="#0e4a5c" width="14"></td><td align="left"><font point-size="8.5" color="#3c5f6b">Person</font></td></tr>
+<tr><td bgcolor="#12627a"></td><td align="left"><font point-size="8.5" color="#3c5f6b">Container or component</font></td></tr>
+<tr><td bgcolor="#3d7020"></td><td align="left"><font point-size="8.5" color="#3c5f6b">Pricing logic, no input or output</font></td></tr>
+<tr><td border="1" color="#12627a"></td><td align="left"><font point-size="8.5" color="#3c5f6b">Data store</font></td></tr>
+<tr><td border="1" style="dashed" color="#8aa3aa"></td><td align="left"><font point-size="8.5" color="#3c5f6b">External or optional</font></td></tr></table>>];
+designer_spa_l [pos="114,660!" shape=plaintext width=0.1 height=0.1 margin=0 label=<<font point-size="9.5" color="#0e4a5c">Prices and<br/>issues quotes</font>>];
+admin_spa_l [pos="232,660!" shape=plaintext width=0.1 height=0.1 margin=0 label=<<font point-size="9.5" color="#0e4a5c">Drafts rule and<br/>rate changes</font>>];
+approver_spa_l [pos="350,660!" shape=plaintext width=0.1 height=0.1 margin=0 label=<<font point-size="9.5" color="#0e4a5c">Approves<br/>or rejects</font>>];
+customer_spa_l [pos="468,660!" shape=plaintext width=0.1 height=0.1 margin=0 label=<<font point-size="9.5" color="#0e4a5c">Chats, sends<br/>a request</font>>];
+erp_api_l [pos="582,545!" shape=plaintext width=0.1 height=0.1 margin=0 label=<<font point-size="9.5" color="#0e4a5c">Fetches exports</font><br/><font point-size="8.5" color="#3c5f6b">[JSON, HTTPS]</font>>];
+spa_api_l [pos="458,480!" shape=plaintext width=0.1 height=0.1 margin=0 label=<<font point-size="9.5" color="#0e4a5c">Calls</font><br/><font point-size="8.5" color="#3c5f6b">[JSON over HTTPS]</font>>];
+api_svc_l [pos="514,369!" shape=plaintext width=0.1 height=0.1 margin=0 label=<<font point-size="9.5" color="#0e4a5c">Passes checked requests</font>>];
+svc_db_l [pos="250,330!" shape=plaintext width=0.1 height=0.1 margin=0 label=<<font point-size="9.5" color="#0e4a5c">Reads and writes</font><br/><font point-size="8.5" color="#3c5f6b">[SQL]</font>>];
+svc_engine_l [pos="285,248!" shape=plaintext width=0.1 height=0.1 margin=0 label=<<font point-size="9.5" color="#0e4a5c">Asks for every price</font>>];
+engine_eval_l [pos="396,170!" shape=plaintext width=0.1 height=0.1 margin=0 label=<<font point-size="9.5" color="#0e4a5c">Evaluates<br/>conditions</font>>];
+svc_claude_l [pos="478,100!" shape=plaintext width=0.1 height=0.1 margin=0 label=<<font point-size="9.5" color="#0e4a5c">Asks for drafts</font><br/><font point-size="8.5" color="#3c5f6b">[HTTPS, checked against a schema]</font>>];
+designer -> spa [pos="e,72,592 72,692 72,692 72.0,599.0 72.0,599.0"];
+admin -> spa [pos="e,190,592 190,692 190,692 190.0,599.0 190.0,599.0"];
+approver -> spa [pos="e,308,592 308,692 308,692 308.0,599.0 308.0,599.0"];
+customer -> spa [pos="e,426,592 426,692 426,692 426.0,599.0 426.0,599.0"];
+erp -> api [style=dashed pos="e,536,458 536,692 536,692 536.0,465.0 536.0,465.0"];
+spa -> api [pos="e,400,458 400,518 400,518 400.0,465.0 400.0,465.0"];
+api -> svc [pos="e,440,345 440,392 440,392 440.0,352.0 440.0,352.0"];
+svc -> db [pos="e,162,312 330,312 330,312 169.0,312.0 169.0,312.0"];
+svc -> engine [pos="e,345,218 345,279 345,279 345.0,225.0 345.0,225.0"];
+engine -> eval [pos="e,425,200 367,200 367,200 418.0,200.0 418.0,200.0"];
+svc -> claude [style=dashed pos="e,588,48 550,290 550,290 614,290 614,290 614,290 614,48 614,48 614,48 595.0,48.0 595.0,48.0"];
+}
