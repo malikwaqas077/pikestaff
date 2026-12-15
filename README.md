@@ -1,5 +1,6 @@
 # Pikestaff
 
+> **Interview branch** · Run `./scripts/interview.sh` for the [eight additional demos](docs/interview-demos.md). The hosted links below refer to the core submission. This branch defaults to offline replay. Alex can change the provider in KTP demos.
 **A quote builder for Pike Textiles sample books.** The name comes from "plain as a pikestaff": every price it gives can be traced, line by line, to a rate or a rule.
 
 Built by Waqas Ahmad as the technical task for the University of Suffolk × Pike Textiles Knowledge Transfer Partnership (ref 4856).

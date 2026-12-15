@@ -17,13 +17,14 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
+from .api.lab import router as lab_router
 from .api.routes import router
 from .api.workflows import router as workflow_router
 from .config import Settings
 from .db import Database
-from .services import actuals, synthetic
+from .services import actuals, providers, synthetic
 from .services.capture import SpeechService
-from .services.llm import LLMClient, RateLimiter, get_chat_llm, get_llm
+from .services.llm import LLMClient, RateLimiter, get_chat_llm
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 log = logging.getLogger("pike")
@@ -38,8 +39,14 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None | str = "
         db.create_all()
         if seed:
             with db.session() as s:
+                if llm == "auto":
+                    providers.restore(app.state, s)
                 made = synthetic.bootstrap(s, settings.synthetic_count)
                 actuals.seed(s)
+                if settings.synthetic_count >= 200:
+                    from .services import patterns
+
+                    patterns.seed(s)
                 if made["synthetic"]:
                     log.info("seeded %s golden and %s synthetic quotes", made["golden"], made["synthetic"])
         yield
@@ -57,7 +64,9 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None | str = "
     )
     app.state.db = db
     app.state.settings = settings
-    app.state.llm = get_llm() if llm == "auto" else llm
+    app.state.llm = providers.select_client("replay") if llm == "auto" else llm
+    app.state.selected = "replay"
+    app.state.notice = ""
     app.state.ai_limiter = RateLimiter(settings.ai_per_hour, settings.ai_per_day)
     # The customer chat has its own client (a faster model) and its own, looser limit:
     # one conversation takes several turns.
@@ -65,6 +74,7 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None | str = "
     app.state.chat_limiter = RateLimiter(settings.chat_per_hour, settings.chat_per_day)
     app.add_middleware(GZipMiddleware, minimum_size=1000)
     app.include_router(router)
+    app.include_router(lab_router)
     app.include_router(workflow_router)
     app.state.speech = SpeechService()
 

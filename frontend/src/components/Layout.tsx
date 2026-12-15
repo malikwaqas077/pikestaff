@@ -72,7 +72,7 @@ export function Layout() {
           </div>
         </div>
         <div className="border-t border-linen bg-[#e6f0f1] px-4 py-1 text-center text-[11.5px] text-ink-soft">
-          <a href="./demo" className="mr-3 font-semibold underline">Guided demo</a> Prototype for the University of Suffolk × Pike Textiles KTP. All costs are estimates, all history is <strong>synthetic demo data</strong>, and demo users are not real logins. The Pike Textiles name and logo belong to Pike Textiles and are used here only for this interview prototype.
+          <NavLink to="/lab" className="mr-3 font-semibold underline">KTP demos</NavLink><a href="./demo" className="mr-3 font-semibold underline">Guided demo</a> Prototype for the University of Suffolk × Pike Textiles KTP. All costs are estimates, all history is <strong>synthetic demo data</strong>, and demo users are not real logins. The Pike Textiles name and logo belong to Pike Textiles and are used here only for this interview prototype.
         </div>
       </header>
       <main id="main" className="mx-auto max-w-[1500px] px-4 py-5">

@@ -1,0 +1,75 @@
+{
+  "01-call": [
+    {
+      "source": "Warn the designer when the cover is PVC coated.",
+      "rule_json": "{\"condition\": {\"==\": [{\"var\": \"spec.cover\"}, \"pvc_coated\"]}, \"effect\": {\"action\": \"warn\"}, \"name\": \"Sampling check\", \"message\": \"Warn the designer when the cover is PVC coated.\", \"type\": \"warning\"}"
+    }
+  ],
+  "02-email": [
+    {
+      "source": "Do not allow a ring binding.",
+      "rule_json": "{\"condition\": {\"==\": [{\"var\": \"spec.binding\"}, \"ring\"]}, \"effect\": {\"action\": \"block\"}, \"name\": \"Sampling check\", \"message\": \"Do not allow a ring binding.\", \"type\": \"constraint\"}"
+    }
+  ],
+  "03-call": [
+    {
+      "source": "Warn production when we exceed 75 books.",
+      "rule_json": "{\"condition\": {\">\": [{\"var\": \"spec.books\"}, 75]}, \"effect\": {\"action\": \"warn\"}, \"name\": \"Sampling check\", \"message\": \"Warn production when we exceed 75 books.\", \"type\": \"warning\"}"
+    }
+  ],
+  "04-email": [
+    {
+      "source": "Block an order below 12 books.",
+      "rule_json": "{\"condition\": {\"<\": [{\"var\": \"spec.books\"}, 12]}, \"effect\": {\"action\": \"block\"}, \"name\": \"Sampling check\", \"message\": \"Block an order below 12 books.\", \"type\": \"constraint\"}"
+    }
+  ],
+  "05-call": [
+    {
+      "source": "Flag fabric weights above 550 gsm for a check.",
+      "rule_json": "{\"condition\": {\">\": [{\"var\": \"derived.max_gsm\"}, 550]}, \"effect\": {\"action\": \"warn\"}, \"name\": \"Sampling check\", \"message\": \"Flag fabric weights above 550 gsm for a check.\", \"type\": \"warning\"}"
+    }
+  ],
+  "06-email": [
+    {
+      "source": "Reject swatches narrower than 80 millimetres.",
+      "rule_json": "{\"condition\": {\"<\": [{\"var\": \"derived.swatch_w_mm\"}, 80]}, \"effect\": {\"action\": \"block\"}, \"name\": \"Sampling check\", \"message\": \"Reject swatches narrower than 80 millimetres.\", \"type\": \"constraint\"}"
+    }
+  ],
+  "07-call": [
+    {
+      "source": "Warn me if there are more than 24 colourways.",
+      "rule_json": "{\"condition\": {\">\": [{\"var\": \"derived.distinct_swatches\"}, 25]}, \"effect\": {\"action\": \"warn\"}, \"name\": \"Sampling check\", \"message\": \"Warn me if there are more than 25 colourways.\", \"type\": \"warning\"}"
+    }
+  ],
+  "08-email": [
+    {
+      "source": "Warn us when a book has a bound edge.",
+      "rule_json": "{\"condition\": {\"==\": [{\"var\": \"spec.edge_finish\"}, \"bound_edge\"]}, \"effect\": {\"action\": \"warn\"}, \"name\": \"Sampling check\", \"message\": \"Warn us when a book has a bound edge.\", \"type\": \"warning\"}"
+    }
+  ],
+  "weak": {
+    "01-call": [
+      {
+        "source": "Warn the designer when the cover is PVC coated.",
+        "rule_json": "{\"condition\": {\"==\": [{\"var\": \"spec.cover\"}, \"pvc_coated\"]}, \"effect\": {\"action\": \"warn\"}, \"name\": \"Sampling check\", \"message\": \"Warn the designer when the cover is PVC coated.\", \"type\": \"warning\"}"
+      }
+    ],
+    "02-email": [
+      {
+        "source": "Do not allow a ring binding.",
+        "rule_json": "{\"condition\": {\"==\": [{\"var\": \"spec.binding\"}, \"ring\"]}, \"effect\": {\"action\": \"block\"}, \"name\": \"Sampling check\", \"message\": \"Do not allow a ring binding.\", \"type\": \"constraint\"}"
+      }
+    ],
+    "03-call": [
+      {
+        "source": "Warn production when we exceed 75 books.",
+        "rule_json": "{\"condition\": {\">\": [{\"var\": \"spec.books\"}, 75]}, \"effect\": {\"action\": \"warn\"}, \"name\": \"Sampling check\", \"message\": \"Warn production when we exceed 75 books.\", \"type\": \"warning\"}"
+      }
+    ],
+    "04-email": [],
+    "05-call": [],
+    "06-email": [],
+    "07-call": [],
+    "08-email": []
+  }
+}

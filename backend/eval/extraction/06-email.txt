@@ -1,0 +1,1 @@
+Reject swatches narrower than 80 millimetres.

@@ -1,0 +1,1 @@
+Warn the designer when the cover is PVC coated.

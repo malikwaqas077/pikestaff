@@ -63,7 +63,8 @@ def ensure_seeded(s: Session) -> None:
     live = live_row(s, "rates")
     keys = {r["key"] for r in live.payload["rates"]}
     additions = [r.model_dump(mode="json", exclude_none=True) for r in seed_rates().rates if r.category == "approval" and r.key not in keys]
-    if additions and not any(any(r["category"] == "approval" for r in v.payload["rates"]) for v in list_versions(s, "rates") if v.version != live.version):
+    missing = {r["key"] for r in additions}
+    if additions and not any(missing <= {r["key"] for r in v.payload["rates"]} for v in list_versions(s, "rates") if v.version != live.version):
         body = {**live.payload, "rates": [*live.payload["rates"], *additions]}
         create_draft(s, "rates", "seed", "admin", body, "Review demo quote approval thresholds")
 
@@ -232,6 +233,11 @@ def submit(s: Session, kind: Kind, version: int, user: str, role: str) -> Knowle
         raise PermissionDenied("only a rules admin can submit a draft")
     if row.status != "draft":
         raise KnowledgeError(f"{kind} v{version} is {row.status}, not a draft")
+    if kind == "rules":
+        from .conflicts import checks
+
+        if any(v.label == "conflicts_with" for _, v in checks(to_model(row), live_rules(s))):
+            raise KnowledgeError("Resolve conflicting rules in the draft before submitting.")
     row.status = "pending"
     row.submitted_at = utcnow()
     audit.log(s, user, role, "submitted_for_approval", f"{kind}_version", str(version), {"status": "draft"}, {"status": "pending"})
@@ -246,6 +252,13 @@ def approve(s: Session, kind: Kind, version: int, user: str, role: str, note: st
         raise KnowledgeError(f"{kind} v{version} is {row.status}; only pending changes can be approved")
     if row.author == user:
         raise PermissionDenied("the author of a change cannot approve it")
+    if kind == "rules":
+        from .conflicts import checks
+
+        if row.based_on != live_row(s, kind).version:
+            raise KnowledgeError("The rule set has changed. Recreate this proposal against the current version.")
+        if any(v.label == "conflicts_with" for _, v in checks(to_model(row), live_rules(s))):
+            raise KnowledgeError("Resolve conflicting rules before approval. Edit the draft or choose a winner.")
     # re-validate against what is live now
     model = validate_payload(s, kind, {k: v for k, v in row.payload.items() if k != "version"}, version)
     del model

@@ -1,3 +1,4 @@
+import { Lab } from './pages/Lab'
 import { Demo } from './pages/Demo'
 import { Chat } from './pages/Chat'
 import { Contact } from './pages/Contact'
@@ -25,6 +26,7 @@ const router = createHashRouter([
   {
     element: <Layout />,
     children: [
+      { path: '/lab/:panel?', element: <Lab /> },
       { path: '/demo', element: <Demo /> },
       { path: '/capture', element: <Capture /> },
       { path: '/', element: <Configure /> },

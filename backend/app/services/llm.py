@@ -34,6 +34,7 @@ class LLMClient(Protocol):
 
 
 class AnthropicLLM:
+    provider = "cloud"
     def __init__(self, model: str | None = None):
         if not os.environ.get("ANTHROPIC_API_KEY"):
             raise LLMUnavailable("no ANTHROPIC_API_KEY set")
@@ -98,6 +99,7 @@ class ReplayLLM:
     """Canned answers for the sample enquiries (PIKE_LLM=replay). Used by the end-to-end
     tests and for offline demos; clearly labelled, never a real model."""
 
+    provider = "replay"
     name = "replay (canned answers for the sample emails, not a live model)"
 
     def __init__(self) -> None:

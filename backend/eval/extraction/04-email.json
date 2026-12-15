@@ -1,0 +1,15 @@
+[
+  {
+    "condition": {
+      "<": [
+        {
+          "var": "spec.books"
+        },
+        12
+      ]
+    },
+    "effect": {
+      "action": "block"
+    }
+  }
+]

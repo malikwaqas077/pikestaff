@@ -7,7 +7,7 @@ hidden = collect_submodules("uvicorn") + collect_submodules("app") + ["reportlab
 a = Analysis(
     ["launcher.py"],
     pathex=["."],
-    datas=[("app/seed", "app/seed"), ("app/static", "app/static")],
+    datas=[("eval", "eval"), ("app/seed", "app/seed"), ("app/static", "app/static")],
     hiddenimports=hidden,
     excludes=["tkinter", "pytest", "hypothesis", "mypy", "ruff"],
 )

@@ -1,0 +1,1 @@
+Warn us when a book has a bound edge.

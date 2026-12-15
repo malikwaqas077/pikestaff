@@ -1,0 +1,15 @@
+[
+  {
+    "condition": {
+      ">": [
+        {
+          "var": "spec.books"
+        },
+        75
+      ]
+    },
+    "effect": {
+      "action": "warn"
+    }
+  }
+]

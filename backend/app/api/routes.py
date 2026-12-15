@@ -19,7 +19,7 @@ from ..db import Enquiry, OverrideRecord, Quote, RuleSuggestion
 from ..engine.models import Override, QuoteResult, QuoteSpec
 from ..engine.validate import RuleSetInvalid
 from ..seedload import SEED_DIR, example_spec, load_yaml
-from ..services import approval, audit, impact, insights, intake, knowledge, pdf, quotes, requests
+from ..services import approval, audit, impact, insights, intake, knowledge, learning, pdf, quotes, requests
 from ..services.capture import norm
 from ..services.llm import RateLimiter, ReplayLLM
 
@@ -171,18 +171,29 @@ def get_example() -> dict[str, Any]:
 # --------------------------------------------------------------------- price
 
 
-def _price_payload(s: Session, spec: QuoteSpec, result: QuoteResult, quote_id: int | None) -> dict[str, Any]:
+def _price_payload(s: Session, spec: QuoteSpec, result: QuoteResult, quote_id: int | None, prior: Any = None) -> dict[str, Any]:
     flags = insights.unusual_flags(s, spec, result, exclude_id=quote_id)
-    similar = insights.similar_quotes(s, spec, int(result.derived.get("distinct_swatches", 0)), exclude_id=quote_id) if result.derived else []
-    needs = approval.assess(s, spec, result, knowledge.live_rules(s), knowledge.live_rates(s), exclude_id=quote_id, flags=flags)
-    return {"result": dump(result), "flags": flags, "similar": similar, "approval_check": needs}
+    similar = insights.similar_quotes(s, spec, int(result.derived.get("distinct_swatches", 0)), exclude_id=quote_id, k=5) if result.derived else []
+    prediction = learning.check(spec, result.as_of, result.totals.subtotal_ex_vat, knowledge.live_rates(s), prior) if result.totals else None
+    needs = approval.assess(s, spec, result, knowledge.live_rules(s), knowledge.live_rates(s), exclude_id=quote_id, flags=flags, prediction=prediction)
+    return {
+        "result": dump(result),
+        "flags": flags,
+        "similar": similar[:3],
+        "ml_similar": similar,
+        "ml_check": prediction.model_dump() if prediction else None,
+        "approval_check": needs,
+    }
 
 
 @router.post("/price", tags=["configure"])
-def price_spec(req: PriceRequest, s: SessionDep) -> dict[str, Any]:
-    """Price a spec with the live rule set and rate set. Nothing is saved."""
+def price_spec(req: PriceRequest, s: SessionDep, actor: ActorDep) -> dict[str, Any]:
+    """Price a spec and audit the historical check without saving a quote."""
+    prior = learning.estimate(req.spec, req.as_of or date.today())
     result = quotes.price_live(s, req.spec, req.as_of, req.overrides)
-    return _price_payload(s, req.spec, result, req.quote_id)
+    output = _price_payload(s, req.spec, result, req.quote_id, prior)
+    learning.record(s, actor.user, actor.role, "ml_check", output["ml_check"] or {"blocked": True})
+    return output
 
 
 # -------------------------------------------------------------------- quotes
@@ -592,6 +603,10 @@ def intake_extract(req: IntakeRequest, request: Request, s: SessionDep, actor: A
     if not ok:
         return {"available": False, "message": why}
     out = intake.extract_spec(req.text, knowledge.live_rules(s), llm)
+    if not out.get("available") and request.app.state.selected=="local":
+        llm=ReplayLLM()
+        out=intake.extract_spec(req.text,knowledge.live_rules(s),llm)
+        out["message"]="Ollama unavailable. Using replay for synthetic examples."
     intake.verify_material_prices(req.text, out)
     audit.log(s, actor.user, actor.role, "ai_intake", "intake", "-", None,
               {"model":llm.name,"prompt":"intake-v1","source":req.source,"fields": sorted(out.get("fields", {}).keys()), "dropped": len(out.get("dropped", []))}, req.source+" text not stored")

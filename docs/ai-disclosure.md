@@ -53,3 +53,7 @@ OpenAI Codex assisted with the interactive sampling case, route, navigation and 
 - “Okay, what do you think? What what do we know about Pike Textiles”
 - “What do you think? How can we do that”
 - “I want you to do our demo, about it. Like, you know, I want you to tailor our demo about it, around it”
+
+## Interview extensions · 13 December 2026
+
+OpenAI Codex implemented the additional demonstrations, generated synthetic fixtures and tests, and drafted the walkthrough on a separate branch. The [request, supplied brief and prompt inventory](prompts/2026-12-13-codex-next-demos.md) cover this work. Scikit-learn trained the offline models. The optional text integrations were exercised using replay and mocked responses. No live provider was used to establish benchmark scores.

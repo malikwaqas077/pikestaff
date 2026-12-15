@@ -20,6 +20,8 @@ jobs:
         run: uv run mypy
       - name: Tests with coverage
         run: uv run pytest --cov=app --cov-report=term --cov-report=xml --junitxml=junit.xml
+      - name: Validate production scheduling with CP-SAT
+        run: uv run --with-requirements requirements-scheduling.txt pytest tests/test_lab.py -k schedule
       - name: Engine coverage at least 90%
         run: uv run coverage report --include="app/engine/*" --fail-under=90
       - uses: actions/upload-artifact@v4
